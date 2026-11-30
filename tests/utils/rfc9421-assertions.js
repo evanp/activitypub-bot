@@ -9,6 +9,7 @@ export function assertAcceptSignature (response, components = ['@method', '@targ
   const actualComponents = Array.from(input[1].matchAll(/"([^"]+)"/g), match => match[1])
   assert.deepEqual([...actualComponents].sort(), [...components].sort())
   assert.match(header, /;created(?:=\?1)?(?:;|$)/)
+  assert.doesNotMatch(header, /;alg(?:=|;|$)/, 'Accept-Signature must leave algorithm selection open')
 }
 
 export function assertRfc9421SignatureInput (signatureInput, keyId, components) {

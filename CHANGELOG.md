@@ -29,6 +29,8 @@ and this project adheres to
 - Change `RemoteKeyStorage.getPublicKey()` to return `actorId` and `publicKey`
   (a public `crypto.KeyObject`) instead of `owner` and `publicKeyPem`.
   `HTTPSignature.validate()` now accepts a `KeyObject`.
+- Omit the `alg` parameter from `Accept-Signature` response headers, leaving
+  signature algorithm selection to the signer.
 
 ### Fixed
 
