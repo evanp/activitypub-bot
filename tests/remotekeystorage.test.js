@@ -1,6 +1,7 @@
 import { describe, before, after, it } from 'node:test'
 import assert from 'node:assert'
 import { createPublicKey, KeyObject } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 import Logger from 'pino'
 import nock from 'nock'
@@ -38,6 +39,10 @@ const UNSIGNED_OWNER_USER = 'remotekeystorageunsignedowner1'
 const THREADS_HOST = 'threads.net'
 const THREADS_USER = 'keyowner'
 const MALFORMED_PUBLIC_KEY_PEM = '-----BEGIN PUBLIC KEY-----\ninvalid\n-----END PUBLIC KEY-----\n'
+const KEY_FIXTURES = ['rsa', 'ed25519'].map(algorithm => [
+  algorithm,
+  JSON.parse(readFileSync(new URL(`./fixtures/${algorithm}-multikey.json`, import.meta.url)))
+])
 
 function assertPublicKey (result, actorId, publicKeyPem) {
   assert.ok(result)
@@ -87,6 +92,90 @@ describe('RemoteKeyStorage', async () => {
     remoteKeyStorage = new RemoteKeyStorage(client, connection, logger)
     assert.ok(remoteKeyStorage)
     assert.ok(true)
+  })
+
+  describe('key discovery and confirmation', () => {
+    const confirmationLinks = [
+      ['none', 'not in authentication or publicKey'],
+      ['authentication-embedded', 'embedded in authentication'],
+      ['authentication-url', 'referenced by URL in authentication'],
+      ['public-key', 'in publicKey']
+    ]
+
+    for (const [algorithm, fixture] of KEY_FIXTURES) {
+      for (const idType of ['fragment', 'standalone']) {
+        for (const keyType of ['Multikey', 'CryptographicKey']) {
+          for (const [link, description] of confirmationLinks) {
+            it(`${algorithm} ${keyType} with a ${idType} key ID ${description}`, async t => {
+              const actorPath = `/actors/key-confirmation-${algorithm}-${idType}-${keyType.toLowerCase()}-${link}`
+              const actorId = `https://${REMOTE_HOST}${actorPath}`
+              const keyPath = idType === 'fragment' ? actorPath : `${actorPath}/keys/main`
+              const keyId = idType === 'fragment' ? `${actorId}#main-key` : `https://${REMOTE_HOST}${keyPath}`
+              const otherKeyId = `${actorId}#other-key`
+              const context = [
+                'https://www.w3.org/ns/activitystreams',
+                'https://w3id.org/security/v1',
+                'https://www.w3.org/ns/cid/v1'
+              ]
+              const key = {
+                id: keyId,
+                type: keyType,
+                ...(keyType === 'Multikey'
+                  ? { controller: actorId, publicKeyMultibase: fixture.publicKeyMultibase }
+                  : { owner: actorId, publicKeyPem: fixture.publicKeyPem })
+              }
+              const actor = {
+                '@context': context,
+                id: actorId,
+                type: 'Person',
+                verificationMethod: [key],
+                authentication: [otherKeyId],
+                publicKey: otherKeyId
+              }
+              if (link === 'authentication-embedded') {
+                actor.authentication.push(key)
+              } else if (link === 'authentication-url') {
+                actor.authentication.push(keyId)
+              } else if (link === 'public-key') {
+                actor.publicKey = key
+              }
+              const responseHeaders = {
+                'Content-Type': 'application/activity+json',
+                'Cache-Control': 'no-store'
+              }
+              const scope = nock(`https://${REMOTE_HOST}`)
+                .get(keyPath)
+                .reply(200, idType === 'fragment' ? actor : { '@context': context, ...key }, responseHeaders)
+                .get(actorPath)
+                .reply(200, actor, responseHeaders)
+              const getActor = t.mock.method(client, 'get', client.get.bind(client))
+              const storage = new RemoteKeyStorage(client, connection, logger)
+
+              const result = await storage.getPublicKey(keyId)
+
+              if (link === 'none') {
+                assert.strictEqual(result, null)
+                const [rows] = await connection.query(
+                  'SELECT id FROM new_remotekeys WHERE id = ?',
+                  { replacements: [keyId] }
+                )
+                assert.deepStrictEqual(rows, [])
+              } else {
+                assertPublicKey(result, actorId, fixture.publicKeyPem)
+                assert.strictEqual(result.publicKey.asymmetricKeyType, algorithm)
+
+                const cached = await storage.getPublicKey(keyId)
+
+                assertPublicKey(cached, actorId, fixture.publicKeyPem)
+                assert.strictEqual(cached.publicKey.asymmetricKeyType, algorithm)
+              }
+              assert.deepStrictEqual(getActor.mock.calls.map(call => call.arguments), [[actorId]])
+              assert.ok(scope.isDone())
+            })
+          }
+        }
+      }
+    }
   })
 
   it('can get a remote public key', async () => {
@@ -387,6 +476,40 @@ describe('RemoteKeyStorage', async () => {
 
     const remote = await remoteKeyStorage.getPublicKey(keyId)
     assertPublicKey(remote, actorId, publicKeyPem)
+  })
+
+  it('can confirm a publicKey URL when the actor omits the security context', async () => {
+    const actorPath = '/actors/contextless-public-key-url'
+    const actorId = `https://${NOSEC_HOST}${actorPath}`
+    const keyPath = `${actorPath}/keys/main`
+    const keyId = `https://${NOSEC_HOST}${keyPath}`
+    const publicKeyPem = await getPublicKey(REMOTE_USER_1, REMOTE_HOST)
+    const responseHeaders = { 'Content-Type': 'application/activity+json' }
+    const scope = nock(`https://${NOSEC_HOST}`)
+      .get(keyPath)
+      .reply(200, {
+        '@context': [
+          'https://www.w3.org/ns/activitystreams',
+          'https://w3id.org/security/v1'
+        ],
+        id: keyId,
+        type: 'CryptographicKey',
+        owner: actorId,
+        publicKeyPem
+      }, responseHeaders)
+      .get(actorPath)
+      .reply(200, {
+        '@context': 'https://www.w3.org/ns/activitystreams',
+        id: actorId,
+        type: 'Person',
+        publicKey: keyId
+      }, responseHeaders)
+    const storage = new RemoteKeyStorage(client, connection, logger)
+
+    const result = await storage.getPublicKey(keyId)
+
+    assert.ok(scope.isDone())
+    assertPublicKey(result, actorId, publicKeyPem)
   })
 
   it('can get a public key when actor has duplicate key ID in publicKey and assertionMethod', async () => {

@@ -41,6 +41,7 @@
     "http-message-sig": "^0.3.0",
     "humanhash": "^1.0.4",
     "ipaddr.js": "^2.3.0",
+    "multiformats": "^14.0.7",
     "nanoid": "^6.0.1",
     "node-fetch": "^3.3.2",
     "pino": "^10.1.1",

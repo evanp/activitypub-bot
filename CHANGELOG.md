@@ -15,6 +15,9 @@ and this project adheres to
 
 - Add four tests for embedded keys with fragment identifiers in `authentication`
   and `assertionMethod`, covering arrays and single objects.
+- Add RSA and Ed25519 `Multikey` decoding to `RemoteKeyStorage`, and confirm
+  remote keys through embedded objects or URL references in an actor's
+  `authentication` or `publicKey` properties.
 
 ### Changed
 
@@ -30,6 +33,8 @@ and this project adheres to
 
 - Digest the exact received message bytes. Bodies that are not valid UTF-8 no
   longer hash the replacement-character form produced by decoding.
+- Prefer populated objects over ID-only references when resolving remote
+  objects with duplicate IDs.
 
 ## [0.59.0] - 2026-11-24
 
