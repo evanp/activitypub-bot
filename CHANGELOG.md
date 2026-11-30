@@ -18,6 +18,7 @@ and this project adheres to
 - Add RSA and Ed25519 `Multikey` decoding to `RemoteKeyStorage`, and confirm
   remote keys through embedded objects or URL references in an actor's
   `authentication` or `publicKey` properties.
+- Add Ed25519 verification for incoming RFC 9421 HTTP Message Signatures.
 
 ### Changed
 

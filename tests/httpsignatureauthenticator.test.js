@@ -4,6 +4,8 @@ import assert from 'node:assert'
 import { nockSetup, nockSignature, nockKeyRotate, nockFormat, nockMessageSignature, getPair } from '@evanp/activitypub-nock'
 import crypto from 'node:crypto'
 import Logger from 'pino'
+import nock from 'nock'
+import { base58btc } from 'multiformats/bases/base58'
 
 import { KeyStorage } from '../lib/keystorage.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
@@ -39,6 +41,7 @@ describe('HTTPSignatureAuthenticator', async () => {
   const LOCAL_HOST = 'local.httpsignatureauthenticator.test'
   const REMOTE_HOST = 'social.httpsignatureauthenticator.test'
   const BLOCKED_HOST = 'blocked.httpsignatureauthenticator.test'
+  const ED25519_HOST = 'ed25519.authentication.example'
   const origin = `https://${LOCAL_HOST}`
   const LOCAL_USER = 'httpsignatureauthtestlocal'
   const BLOCKED_USER_1 = 'httpsignatureauthblocked1'
@@ -107,7 +110,7 @@ describe('HTTPSignatureAuthenticator', async () => {
     await cleanupTestData(connection, {
       usernames: TEST_USERNAMES,
       localDomain: LOCAL_HOST,
-      remoteDomains: [REMOTE_HOST, BLOCKED_HOST]
+      remoteDomains: [REMOTE_HOST, BLOCKED_HOST, ED25519_HOST]
     })
     signer = new HTTPSignature(logger)
     digester = new Digester(logger)
@@ -126,7 +129,7 @@ describe('HTTPSignatureAuthenticator', async () => {
     await cleanupTestData(connection, {
       usernames: TEST_USERNAMES,
       localDomain: LOCAL_HOST,
-      remoteDomains: [REMOTE_HOST, BLOCKED_HOST]
+      remoteDomains: [REMOTE_HOST, BLOCKED_HOST, ED25519_HOST]
     })
     await connection.close()
   })
@@ -565,6 +568,70 @@ describe('HTTPSignatureAuthenticator', async () => {
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, next)
+  })
+
+  it('can authenticate a valid RFC 9421 GET request with an Ed25519 Multikey in authentication', async t => {
+    const actorPath = '/user/signer'
+    const actorId = `https://${ED25519_HOST}${actorPath}`
+    const keyId = `${actorId}#ed25519-key`
+    const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519')
+    const publicKeyMultibase = base58btc.encode(Buffer.concat([
+      Buffer.from([0xed, 0x01]),
+      Buffer.from(publicKey.export({ format: 'jwk' }).x, 'base64url')
+    ]))
+    const interceptor = nock(`https://${ED25519_HOST}`)
+      .get(actorPath)
+      .twice()
+    const scope = interceptor.reply(200, {
+      '@context': [
+        'https://www.w3.org/ns/activitystreams',
+        'https://w3id.org/security/v1',
+        'https://www.w3.org/ns/cid/v1'
+      ],
+      id: actorId,
+      type: 'Person',
+      authentication: [{
+        id: keyId,
+        type: 'Multikey',
+        controller: actorId,
+        publicKeyMultibase
+      }]
+    }, {
+      'Content-Type': 'application/activity+json',
+      'Cache-Control': 'no-store'
+    })
+    t.after(() => nock.removeInterceptor(interceptor))
+    const parameters = `("@method" "@target-uri");keyid="${keyId}";alg="ed25519";created=${Math.floor(Date.now() / 1000)}`
+    const signatureBase = [
+      '"@method": GET',
+      `"@target-uri": ${OUTBOX_URL}`,
+      `"@signature-params": ${parameters}`
+    ].join('\n')
+    const bytes = crypto.sign(null, Buffer.from(signatureBase), privateKey)
+    const headers = {
+      'signature-input': `sig1=${parameters}`,
+      signature: `sig1=:${bytes.toString('base64')}:`,
+      host: new URL(origin).host
+    }
+    const req = {
+      headers,
+      rawHeaders: Object.entries(headers).flat(),
+      originalUrl: OUTBOX_PATH,
+      method: 'GET',
+      get (name) {
+        return this.headers[name.toLowerCase()]
+      },
+      app: { locals: { formatter, origin, bots: {}, domainBlocker } }
+    }
+    const next = t.mock.fn()
+
+    await authenticator.authenticate(req, makeResponse(), next)
+
+    assert.strictEqual(next.mock.callCount(), 1)
+    const [err] = next.mock.calls[0].arguments
+    assert.ifError(err)
+    assert.strictEqual(req.auth.subject, actorId)
+    assert.ok(scope.isDone())
   })
 
   it('can authenticate a valid RFC 9421 POST request with a full key URL', async () => {
