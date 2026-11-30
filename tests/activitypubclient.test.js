@@ -391,6 +391,51 @@ describe('ActivityPubClient', async () => {
     })
   })
 
+  for (const property of ['authentication', 'assertionMethod']) {
+    for (const multiple of [true, false]) {
+      const shape = multiple ? 'an array' : 'a single object'
+      it(`finds an embedded key with a fragment identifier in ${property} as ${shape}`, async () => {
+        const actorPath = `/actors/${property}-${multiple ? 'multiple' : 'single'}`
+        const actorId = `https://${REMOTE_HOST}${actorPath}`
+        const keyId = `${actorId}#main-key`
+        const publicKeyMultibase = 'zExampleMainPublicKey'
+        const key = {
+          id: keyId,
+          type: 'Multikey',
+          controller: actorId,
+          publicKeyMultibase
+        }
+        const scope = nock(`https://${REMOTE_HOST}`)
+          .get(actorPath)
+          .reply(200, {
+            '@context': [
+              'https://www.w3.org/ns/activitystreams',
+              'https://www.w3.org/ns/cid/v1'
+            ],
+            id: actorId,
+            type: 'Person',
+            [property]: multiple
+              ? [{
+                  id: `${actorId}#other-key`,
+                  type: 'Multikey',
+                  controller: actorId,
+                  publicKeyMultibase: 'zExampleOtherPublicKey'
+                }, key]
+              : key
+          }, { 'Content-Type': 'application/activity+json' })
+
+        const obj = await client.getKey(keyId)
+
+        assert.ok(obj)
+        assert.strictEqual(obj.id, keyId)
+        assert.strictEqual(obj.type, 'https://w3id.org/security#Multikey')
+        assert.strictEqual(obj.get('https://w3id.org/security#controller').first.id, actorId)
+        assert.strictEqual(obj.get('https://w3id.org/security#publicKeyMultibase').first, publicKeyMultibase)
+        assert.ok(scope.isDone())
+      })
+    }
+  }
+
   it('can deliver an activity', async () => {
     const obj = as2.follow()
       .actor(`${LOCAL_ORIGIN}/user/${LOCAL_SIGNING_USER}`)

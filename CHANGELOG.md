@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Add four tests for embedded keys with fragment identifiers in `authentication`
+  and `assertionMethod`, covering arrays and single objects.
+
 ### Changed
 
 - `Digester` requires a `Buffer` body and asserts the type.
