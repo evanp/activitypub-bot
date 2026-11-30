@@ -1,5 +1,6 @@
 import { describe, before, after, it } from 'node:test'
 import assert from 'node:assert'
+import { createPublicKey, KeyObject } from 'node:crypto'
 
 import Logger from 'pino'
 import nock from 'nock'
@@ -36,6 +37,15 @@ const UNSIGNED_OWNER_HOST = 'unsigned-owner.remotekeystorage.test'
 const UNSIGNED_OWNER_USER = 'remotekeystorageunsignedowner1'
 const THREADS_HOST = 'threads.net'
 const THREADS_USER = 'keyowner'
+const MALFORMED_PUBLIC_KEY_PEM = '-----BEGIN PUBLIC KEY-----\ninvalid\n-----END PUBLIC KEY-----\n'
+
+function assertPublicKey (result, actorId, publicKeyPem) {
+  assert.ok(result)
+  assert.strictEqual(result.actorId, actorId)
+  assert.ok(result.publicKey instanceof KeyObject)
+  assert.strictEqual(result.publicKey.type, 'public')
+  assert.ok(result.publicKey.equals(createPublicKey(publicKeyPem)))
+}
 
 describe('RemoteKeyStorage', async () => {
   const origin = `https://${LOCAL_HOST}`
@@ -85,16 +95,22 @@ describe('RemoteKeyStorage', async () => {
     const id = nockFormat({ username, key: true, domain })
     const publicKey = await getPublicKey(username, domain)
     const remote = await remoteKeyStorage.getPublicKey(id)
-    assert.equal(remote.publicKeyPem, publicKey)
+    assertPublicKey(remote, `https://${domain}/user/${username}`, publicKey)
   })
 
-  it('can get the same remote public key twice', async () => {
+  it('can get the same remote public key twice', async t => {
     const username = REMOTE_USER_2
     const domain = REMOTE_HOST
     const id = nockFormat({ username, key: true, domain })
     const publicKey = await getPublicKey(username, domain)
+    const getKey = t.mock.method(client, 'getKey', client.getKey.bind(client))
     const remote = await remoteKeyStorage.getPublicKey(id)
-    assert.equal(remote.publicKeyPem, publicKey)
+    const cached = await remoteKeyStorage.getPublicKey(id)
+    const actorId = `https://${domain}/user/${username}`
+
+    assertPublicKey(remote, actorId, publicKey)
+    assertPublicKey(cached, actorId, publicKey)
+    assert.strictEqual(getKey.mock.callCount(), 1)
   })
 
   it('can get the right public key after key rotation', async () => {
@@ -103,11 +119,95 @@ describe('RemoteKeyStorage', async () => {
     const id = nockFormat({ username, key: true, domain })
     const publicKey = await getPublicKey(username, domain)
     const remote = await remoteKeyStorage.getPublicKey(id)
-    assert.equal(remote.publicKeyPem, publicKey)
+    const actorId = `https://${domain}/user/${username}`
+    assertPublicKey(remote, actorId, publicKey)
     await nockKeyRotate(username, domain)
     const publicKey2 = await getPublicKey(username, domain)
     const remote2 = await remoteKeyStorage.getPublicKey(id, false)
-    assert.equal(remote2.publicKeyPem, publicKey2)
+    assertPublicKey(remote2, actorId, publicKey2)
+  })
+
+  it('returns null for malformed remote PEM without caching it', async t => {
+    const actorId = `https://${REMOTE_HOST}/actors/malformed-remote-pem`
+    const keyPath = '/actors/malformed-remote-pem/publickey'
+    const keyId = `https://${REMOTE_HOST}${keyPath}`
+    const scope = nock(`https://${REMOTE_HOST}`)
+      .get(keyPath)
+      .reply(200, {
+        '@context': [
+          'https://www.w3.org/ns/activitystreams',
+          'https://w3id.org/security/v1'
+        ],
+        id: keyId,
+        type: 'CryptographicKey',
+        owner: actorId,
+        publicKeyPem: MALFORMED_PUBLIC_KEY_PEM
+      }, { 'Content-Type': 'application/activity+json' })
+    const getActor = t.mock.method(client, 'get', client.get.bind(client))
+
+    const result = await remoteKeyStorage.getPublicKey(keyId)
+
+    assert.strictEqual(result, null)
+    assert.ok(scope.isDone())
+    assert.strictEqual(getActor.mock.callCount(), 0)
+    const [rows] = await connection.query(
+      'SELECT id FROM new_remotekeys WHERE id = ?',
+      { replacements: [keyId] }
+    )
+    assert.deepStrictEqual(rows, [])
+  })
+
+  it('replaces malformed cached PEM with a valid remote key and reuses it', async t => {
+    const actorPath = '/actors/malformed-cached-pem'
+    const actorId = `https://${REMOTE_HOST}${actorPath}`
+    const keyPath = `${actorPath}/publickey`
+    const keyId = `https://${REMOTE_HOST}${keyPath}`
+    const publicKeyPem = await getPublicKey(REMOTE_USER_1, REMOTE_HOST)
+    const context = [
+      'https://www.w3.org/ns/activitystreams',
+      'https://w3id.org/security/v1'
+    ]
+    const responseHeaders = { 'Content-Type': 'application/activity+json' }
+
+    await connection.query(
+      'INSERT INTO new_remotekeys (id, owner, publicKeyPem) VALUES (?, ?, ?)',
+      { replacements: [keyId, actorId, MALFORMED_PUBLIC_KEY_PEM] }
+    )
+    const scope = nock(`https://${REMOTE_HOST}`)
+      .get(keyPath)
+      .reply(200, {
+        '@context': context,
+        id: keyId,
+        type: 'CryptographicKey',
+        owner: actorId,
+        publicKeyPem
+      }, responseHeaders)
+      .get(actorPath)
+      .reply(200, {
+        '@context': context,
+        id: actorId,
+        type: 'Person',
+        publicKey: keyId
+      }, responseHeaders)
+    const getKey = t.mock.method(client, 'getKey', client.getKey.bind(client))
+    const getActor = t.mock.method(client, 'get', client.get.bind(client))
+
+    const remote = await remoteKeyStorage.getPublicKey(keyId)
+
+    assertPublicKey(remote, actorId, publicKeyPem)
+    assert.ok(scope.isDone())
+    const [rows] = await connection.query(
+      'SELECT publicKeyPem AS publickeypem FROM new_remotekeys WHERE id = ?',
+      { replacements: [keyId] }
+    )
+    assert.strictEqual(rows.length, 1)
+    assert.ok(createPublicKey(rows[0].publickeypem).equals(remote.publicKey))
+
+    const cached = await remoteKeyStorage.getPublicKey(keyId)
+
+    assertPublicKey(cached, actorId, publicKeyPem)
+    assert.strictEqual(getKey.mock.callCount(), 1)
+    assert.strictEqual(getActor.mock.callCount(), 1)
   })
 
   it('verifies the key owner actor with an unauthenticated request first', async () => {
@@ -149,9 +249,7 @@ describe('RemoteKeyStorage', async () => {
     const remote = await remoteKeyStorage.getPublicKey(keyId)
 
     assert.ok(scope.isDone())
-    assert.ok(remote)
-    assert.strictEqual(remote.publicKeyPem, publicKeyPem)
-    assert.strictEqual(remote.owner, actorId)
+    assertPublicKey(remote, actorId, publicKeyPem)
     assert.strictEqual(requests.length, 1)
     assert.strictEqual(requests[0].signature, undefined, 'owner verification must try an unsigned request first')
     assert.strictEqual(requests[0]['signature-input'], undefined)
@@ -202,8 +300,7 @@ describe('RemoteKeyStorage', async () => {
     const remote = await remoteKeyStorage.getPublicKey(keyId)
 
     assert.ok(remote, 'Threads key retrieval and owner confirmation must use signed requests')
-    assert.strictEqual(remote.publicKeyPem, publicKeyPem)
-    assert.strictEqual(remote.owner, actorId)
+    assertPublicKey(remote, actorId, publicKeyPem)
     assert.ok(scope.isDone())
     for (const requests of [keyRequests, ownerRequests]) {
       assert.strictEqual(requests.length, 1)
@@ -214,7 +311,7 @@ describe('RemoteKeyStorage', async () => {
 
     const cached = await remoteKeyStorage.getPublicKey(keyId)
 
-    assert.deepStrictEqual(cached, remote)
+    assertPublicKey(cached, actorId, publicKeyPem)
     assert.strictEqual(keyRequests.length, 1)
     assert.strictEqual(ownerRequests.length, 1)
   })
@@ -289,9 +386,7 @@ describe('RemoteKeyStorage', async () => {
       }), { 'Content-Type': 'application/activity+json' })
 
     const remote = await remoteKeyStorage.getPublicKey(keyId)
-    assert.ok(remote)
-    assert.equal(remote.publicKeyPem, publicKeyPem)
-    assert.equal(remote.owner, actorId)
+    assertPublicKey(remote, actorId, publicKeyPem)
   })
 
   it('can get a public key when actor has duplicate key ID in publicKey and assertionMethod', async () => {
@@ -343,9 +438,7 @@ describe('RemoteKeyStorage', async () => {
       .reply(200, JSON.stringify(actorJson), { 'Content-Type': 'application/activity+json' })
 
     const remote = await remoteKeyStorage.getPublicKey(keyId)
-    assert.ok(remote)
-    assert.equal(remote.publicKeyPem, publicKeyPem)
-    assert.equal(remote.owner, actorId)
+    assertPublicKey(remote, actorId, publicKeyPem)
   })
 
   it('can get a remote public key when fetched URL does not match returned id', async () => {
@@ -377,9 +470,7 @@ describe('RemoteKeyStorage', async () => {
       .reply(200, JSON.stringify(actorJson), { 'Content-Type': 'application/activity+json' })
 
     const remote = await remoteKeyStorage.getPublicKey(keyId)
-    assert.ok(remote)
-    assert.equal(remote.publicKeyPem, publicKeyPem)
-    assert.equal(remote.owner, actorId)
+    assertPublicKey(remote, actorId, publicKeyPem)
   })
 
   it('returns null when the key URL fetch fails with 410 Gone', async () => {

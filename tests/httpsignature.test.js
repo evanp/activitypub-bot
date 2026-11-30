@@ -1,5 +1,6 @@
 import { describe, before, after, it } from 'node:test'
 import assert from 'node:assert'
+import { createPublicKey } from 'node:crypto'
 
 import Logger from 'pino'
 import { nockSetup, nockSignature, nockKeyRotate, getPublicKey, getPrivateKey, nockFormat } from '@evanp/activitypub-nock'
@@ -74,10 +75,10 @@ describe('HTTPSignature', async () => {
       signature,
       host: URL.parse(origin).host
     }
-    const publicKeyPem = await getPublicKey(username, remoteDomain)
+    const publicKey = createPublicKey(await getPublicKey(username, remoteDomain))
     const method = 'GET'
     const path = `/user/${localUser}/outbox`
-    const result = await httpSignature.validate(publicKeyPem, signature, method, path, headers)
+    const result = await httpSignature.validate(publicKey, signature, method, path, headers)
     assert.ok(result)
   })
 
@@ -96,10 +97,10 @@ describe('HTTPSignature', async () => {
       signature,
       host: URL.parse(origin).host
     }
-    const publicKeyPem = await getPublicKey(username, remoteDomain)
+    const publicKey = createPublicKey(await getPublicKey(username, remoteDomain))
     const method = 'GET'
     const path = `/.well-known/webfinger?resource=acct:${lname}@${domain}`
-    const result = await httpSignature.validate(publicKeyPem, signature, method, path, headers)
+    const result = await httpSignature.validate(publicKey, signature, method, path, headers)
     assert.ok(result)
   })
 
@@ -117,10 +118,10 @@ describe('HTTPSignature', async () => {
       signature,
       host: URL.parse(origin).host
     }
-    const publicKeyPem = await getPublicKey(username, remoteDomain)
+    const publicKey = createPublicKey(await getPublicKey(username, remoteDomain))
     const method = 'GET'
     const path = `/user/${localUser}/outbox`
-    await httpSignature.validate(publicKeyPem, signature, method, path, headers)
+    await httpSignature.validate(publicKey, signature, method, path, headers)
     await nockKeyRotate(username, remoteDomain)
     const signature2 = await nockSignature({
       url: `${origin}/user/${localUser}/outbox`,
@@ -133,9 +134,9 @@ describe('HTTPSignature', async () => {
       signature,
       host: URL.parse(origin).host
     }
-    const publicKeyPem2 = await getPublicKey(username, remoteDomain)
-    assert.notStrictEqual(publicKeyPem, publicKeyPem2)
-    const result2 = await httpSignature.validate(publicKeyPem2, signature2, method, path, headers2)
+    const publicKey2 = createPublicKey(await getPublicKey(username, remoteDomain))
+    assert.strictEqual(publicKey.equals(publicKey2), false)
+    const result2 = await httpSignature.validate(publicKey2, signature2, method, path, headers2)
     assert.ok(result2)
   })
 
@@ -242,10 +243,10 @@ describe('HTTPSignature', async () => {
       signature,
       host: URL.parse(origin).host
     }
-    const publicKeyPem = await getPublicKey(username, remoteDomain)
+    const publicKey = createPublicKey(await getPublicKey(username, remoteDomain))
     const method = 'GET'
     const path = `/user/${localUser}/outbox`
-    const result = await httpSignature.validate(publicKeyPem, signature, method, path, headers)
+    const result = await httpSignature.validate(publicKey, signature, method, path, headers)
     assert.ok(result)
   })
 
@@ -269,7 +270,7 @@ describe('HTTPSignature', async () => {
     before(async () => {
       verifier = new HTTPSignature(Logger({ level: 'silent' }))
       privateKey = await getPrivateKey(signerUser, remoteDomain)
-      publicKey = await getPublicKey(signerUser, remoteDomain)
+      publicKey = createPublicKey(await getPublicKey(signerUser, remoteDomain))
     })
 
     for (const [field, value] of [['created', created], ['expires', expires]]) {

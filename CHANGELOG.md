@@ -22,6 +22,9 @@ and this project adheres to
 - Keep the received request body as raw bytes on `req.rawBody` instead of the
   decoded `req.rawBodyText`. The draft-cavage-12 and RFC 9421 signature
   verifiers now calculate `Digest` and `Content-Digest` from those bytes.
+- Change `RemoteKeyStorage.getPublicKey()` to return `actorId` and `publicKey`
+  (a public `crypto.KeyObject`) instead of `owner` and `publicKeyPem`.
+  `HTTPSignature.validate()` now accepts a `KeyObject`.
 
 ### Fixed
 

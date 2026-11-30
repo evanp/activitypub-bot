@@ -888,6 +888,78 @@ describe('HTTPSignatureAuthenticator', async () => {
   })
 })
 
+describe('HTTPSignatureAuthenticator Draft Cavage key refresh', () => {
+  it('does not revalidate a failed signature when refreshed key material is unchanged', async t => {
+    const origin = 'https://authenticator.example'
+    const host = new URL(origin).host
+    const path = '/inbox'
+    const actorId = 'https://key-rotation.example/actors/signer'
+    const keyId = `${actorId}#main-key`
+    const keys = await getPair('signer', 'key-rotation.example')
+    const unrelatedKeys = await getPair('unrelated-signer', 'key-rotation.example')
+    const cachedKey = crypto.createPublicKey(keys.publicKey)
+    const refreshedKey = crypto.createPublicKey(keys.publicKey)
+
+    assert.notStrictEqual(cachedKey, refreshedKey)
+    assert.ok(cachedKey.equals(refreshedKey))
+
+    const logger = Logger({ level: 'silent' })
+    const remoteKeyStorage = {
+      getPublicKey: t.mock.fn(async (id, useCache = true) => {
+        assert.strictEqual(id, keyId)
+        return { actorId, publicKey: useCache ? cachedKey : refreshedKey }
+      })
+    }
+    const signer = new HTTPSignature(logger)
+    const validate = t.mock.method(signer, 'validate', signer.validate.bind(signer))
+    const authenticator = new HTTPSignatureAuthenticator(
+      remoteKeyStorage,
+      signer,
+      new Digester(logger),
+      logger
+    )
+    const date = new Date().toUTCString()
+    const signature = signCavage(
+      unrelatedKeys.privateKey,
+      `(request-target): get ${path}\nhost: ${host}\ndate: ${date}`,
+      `keyId="${keyId}",algorithm="rsa-sha256",headers="(request-target) host date"`
+    )
+    const headers = { host, date, signature }
+    const req = {
+      method: 'GET',
+      originalUrl: path,
+      headers,
+      rawHeaders: Object.entries(headers).flat(),
+      get (name) {
+        return this.headers[name.toLowerCase()]
+      },
+      app: {
+        locals: {
+          origin,
+          formatter: new UrlFormatter(origin),
+          bots: {},
+          domainBlocker: { async isBlocked (url) { return false } }
+        }
+      }
+    }
+    const next = t.mock.fn()
+
+    await authenticator.authenticate(req, makeResponse(), next)
+
+    assert.strictEqual(next.mock.callCount(), 1)
+    const [err] = next.mock.calls[0].arguments
+    assert.ok(err)
+    assert.strictEqual(err.status, 401)
+    assert.strictEqual(req.auth?.subject, undefined)
+    assert.deepStrictEqual(
+      remoteKeyStorage.getPublicKey.mock.calls.map(call => call.arguments),
+      [[keyId], [keyId, false]]
+    )
+    assert.strictEqual(validate.mock.callCount(), 1)
+    assert.strictEqual(validate.mock.calls[0].arguments[0], cachedKey)
+  })
+})
+
 describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
   const origin = 'https://authenticator.example'
   const domain = 'signer.authentication.example'
@@ -902,11 +974,12 @@ describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
   before(async () => {
     const keys = await getPair(username, domain)
     privateKey = keys.privateKey
+    const publicKey = crypto.createPublicKey(keys.publicKey)
     const logger = Logger({ level: 'silent' })
     const remoteKeyStorage = {
       async getPublicKey (id, cache = true) {
         assert.strictEqual(id, keyId)
-        return { owner, publicKeyPem: keys.publicKey }
+        return { actorId: owner, publicKey }
       }
     }
     authenticator = new HTTPSignatureAuthenticator(
@@ -1061,11 +1134,12 @@ describe('HTTPSignatureAuthenticator body validation', () => {
   before(async () => {
     const keys = await getPair('signer', 'body-validation.example')
     privateKey = keys.privateKey
+    const publicKey = crypto.createPublicKey(keys.publicKey)
     const logger = Logger({ level: 'silent' })
     const remoteKeyStorage = {
       async getPublicKey (id, cache = true) {
         assert.strictEqual(id, keyId)
-        return { owner, publicKeyPem: keys.publicKey }
+        return { actorId: owner, publicKey }
       }
     }
     authenticator = new HTTPSignatureAuthenticator(
@@ -1199,11 +1273,12 @@ describe('HTTPSignatureAuthenticator Draft Cavage timestamp freshness', () => {
       privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
     })
     privateKey = keys.privateKey
+    const publicKey = crypto.createPublicKey(keys.publicKey)
     const logger = Logger({ level: 'silent' })
     const remoteKeyStorage = {
       async getPublicKey (id, cache = true) {
         assert.strictEqual(id, keyId)
-        return { owner, publicKeyPem: keys.publicKey }
+        return { actorId: owner, publicKey }
       }
     }
     authenticator = new HTTPSignatureAuthenticator(
