@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `Digester` requires a `Buffer` body and asserts the type.
+- Keep the received request body as raw bytes on `req.rawBody` instead of the
+  decoded `req.rawBodyText`. The draft-cavage-12 and RFC 9421 signature
+  verifiers now calculate `Digest` and `Content-Digest` from those bytes.
+
+### Fixed
+
+- Digest the exact received message bytes. Bodies that are not valid UTF-8 no
+  longer hash the replacement-character form produced by decoding.
+
 ## [0.59.0] - 2026-11-24
 
 ### Added

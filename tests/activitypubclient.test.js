@@ -410,7 +410,7 @@ describe('ActivityPubClient', async () => {
       url: inbox,
       publicKey: await keyStorage.getPublicKey(LOCAL_SIGNING_USER)
     })
-    assert.equal(h['content-digest'], await digester.contentDigest(getBody(inbox)))
+    assert.equal(h['content-digest'], await digester.contentDigest(Buffer.from(getBody(inbox), 'utf8')))
     assert.equal(typeof h.digest, 'undefined')
     assert.ok(h['content-digest'])
     assert.match(h['content-digest'], /^sha-256=:[0-9a-zA-Z+/=]*:$/)

@@ -163,6 +163,56 @@ describe('app', async () => {
     assert.ok(response.headers['ratelimit-policy'])
   })
 
+  it('exposes the received body bytes as a buffer', async () => {
+    const original = app.locals.signature
+    const captured = []
+    app.locals.signature = {
+      authenticate (req, res, next) {
+        captured.push(req)
+        next()
+      }
+    }
+    try {
+      const text = JSON.stringify({ type: 'Create', summary: 'café' })
+      await request(app)
+        .post(`/user/${BOT_USERNAME}/inbox`)
+        .set('Content-Type', 'application/activity+json')
+        .send(text)
+      assert.strictEqual(captured.length, 1)
+      assert.ok(Buffer.isBuffer(captured[0].rawBody))
+      assert.deepStrictEqual(captured[0].rawBody, Buffer.from(text, 'utf8'))
+      assert.strictEqual(captured[0].rawBodyText, undefined)
+    } finally {
+      app.locals.signature = original
+    }
+  })
+
+  it('preserves body bytes that are not valid UTF-8', async () => {
+    const original = app.locals.signature
+    const captured = []
+    app.locals.signature = {
+      authenticate (req, res, next) {
+        captured.push(req)
+        next()
+      }
+    }
+    try {
+      const prefix = Buffer.from('{"summary":"', 'utf8')
+      const suffix = Buffer.from('"}', 'utf8')
+      const bytes = Buffer.concat([prefix, Buffer.from([0xc3, 0x28]), suffix])
+      await request(app)
+        .post(`/user/${BOT_USERNAME}/inbox`)
+        .set('Content-Type', 'application/activity+json')
+        .serialize(data => data)
+        .send(bytes)
+      assert.strictEqual(captured.length, 1)
+      assert.deepStrictEqual(captured[0].rawBody, bytes)
+      assert.strictEqual(captured[0].body.summary, '\uFFFD(')
+    } finally {
+      app.locals.signature = original
+    }
+  })
+
   it('returns 429 when GET burst rate limit is exceeded', async () => {
     const burstLimit = 1000
     const requests = Array.from(

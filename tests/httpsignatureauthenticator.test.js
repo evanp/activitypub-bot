@@ -257,8 +257,8 @@ describe('HTTPSignatureAuthenticator', async () => {
       id: nockFormatDefault({ username, type }),
       type
     })
-    const rawBodyText = await activity.write()
-    const digest = await digester.digest(rawBodyText)
+    const rawBody = Buffer.from(await activity.write(), 'utf8')
+    const digest = await digester.digest(rawBody)
     const date = new Date().toUTCString()
     const method = 'POST'
     const originalUrl = INBOX_PATH
@@ -284,7 +284,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       get: function (name) {
         return this.headers[name.toLowerCase()]
       },
-      rawBodyText,
+      rawBody,
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, next)
@@ -348,8 +348,8 @@ describe('HTTPSignatureAuthenticator', async () => {
       id: nockFormatDefault({ username, type }),
       type
     })
-    const rawBodyText = await activity.write()
-    const digest = await digester.digest('This does not match the rawBodyText')
+    const rawBody = Buffer.from(await activity.write(), 'utf8')
+    const digest = await digester.digest(Buffer.from('This does not match the rawBody', 'utf8'))
     const date = new Date().toUTCString()
     const method = 'POST'
     const originalUrl = INBOX_PATH
@@ -375,7 +375,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       get: function (name) {
         return this.headers[name.toLowerCase()]
       },
-      rawBodyText,
+      rawBody,
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, failNext)
@@ -388,7 +388,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       id: nockFormatDefault({ username, type }),
       type
     })
-    const rawBodyText = await activity.write()
+    const rawBody = Buffer.from(await activity.write(), 'utf8')
     const date = new Date().toUTCString()
     const method = 'POST'
     const originalUrl = INBOX_PATH
@@ -412,7 +412,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       get: function (name) {
         return this.headers[name.toLowerCase()]
       },
-      rawBodyText,
+      rawBody,
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, failNext)
@@ -574,8 +574,8 @@ describe('HTTPSignatureAuthenticator', async () => {
       id: nockFormatDefault({ username, type }),
       type
     })
-    const rawBodyText = await activity.write()
-    const hash = crypto.createHash('sha256').update(rawBodyText).digest('base64')
+    const rawBody = Buffer.from(await activity.write(), 'utf8')
+    const hash = crypto.createHash('sha256').update(rawBody).digest('base64')
     const contentDigest = `sha-256=:${hash}:`
     const keyId = nockFormatDefault({ username, key: true })
     const method = 'POST'
@@ -603,7 +603,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       get: function (name) {
         return this.headers[name.toLowerCase()]
       },
-      rawBodyText,
+      rawBody,
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, next)
@@ -772,8 +772,8 @@ describe('HTTPSignatureAuthenticator', async () => {
       id: nockFormat({ username, type, domain: BLOCKED_HOST }),
       type
     })
-    const rawBodyText = await activity.write()
-    const digest = await digester.digest(rawBodyText)
+    const rawBody = Buffer.from(await activity.write(), 'utf8')
+    const digest = await digester.digest(rawBody)
     const date = new Date().toUTCString()
     const method = 'POST'
     const originalUrl = INBOX_PATH
@@ -800,7 +800,7 @@ describe('HTTPSignatureAuthenticator', async () => {
       get: function (name) {
         return this.headers[name.toLowerCase()]
       },
-      rawBodyText,
+      rawBody,
       app: { locals: { formatter, origin, bots: {}, domainBlocker } }
     }
     await authenticator.authenticate(req, res, blockedNext)
@@ -921,7 +921,7 @@ describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
     t.mock.method(Date, 'now', () => now * 1000)
   })
 
-  function makeRequest ({ signatureInput, signature, method = 'GET', originalUrl = path, contentDigest, rawBodyText }) {
+  function makeRequest ({ signatureInput, signature, method = 'GET', originalUrl = path, contentDigest, rawBody }) {
     const headers = {
       host: new URL(origin).host,
       'signature-input': signatureInput,
@@ -935,7 +935,7 @@ describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
       originalUrl,
       headers,
       rawHeaders: Object.entries(headers).flat(),
-      rawBodyText,
+      rawBody,
       get (name) {
         return this.headers[name.toLowerCase()]
       },
@@ -1009,8 +1009,8 @@ describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
 
   it('authenticates a valid POST signature without an alg parameter', async (t) => {
     const originalUrl = '/user/receiver/inbox'
-    const rawBodyText = JSON.stringify({ type: 'Create' })
-    const contentDigest = `sha-256=:${crypto.createHash('sha256').update(rawBodyText).digest('base64')}:`
+    const rawBody = Buffer.from(JSON.stringify({ type: 'Create' }), 'utf8')
+    const contentDigest = `sha-256=:${crypto.createHash('sha256').update(rawBody).digest('base64')}:`
     const { 'signature-input': signatureInput, signature } = await nockMessageSignature({
       method: 'POST',
       url: `${origin}${originalUrl}`,
@@ -1021,7 +1021,7 @@ describe('HTTPSignatureAuthenticator RFC 9421 request requirements', () => {
       algorithm: null
     })
     assert.doesNotMatch(signatureInput, /;alg=/)
-    const req = makeRequest({ signatureInput, signature, method: 'POST', originalUrl, contentDigest, rawBodyText })
+    const req = makeRequest({ signatureInput, signature, method: 'POST', originalUrl, contentDigest, rawBody })
     await assertAuthentication(t, req)
   })
 
@@ -1129,19 +1129,31 @@ describe('HTTPSignatureAuthenticator body validation', () => {
         }
       }
     }
-    if (Object.hasOwn(scenario, 'body')) {
-      req.rawBodyText = scenario.body
+    if (Object.hasOwn(scenario, 'rawBody')) {
+      req.rawBody = scenario.rawBody
     }
     return req
   }
 
   const scenarios = [
-    { label: 'accepts a signed empty body', signedBody: '', body: '' },
-    { label: 'accepts a signed nonempty body', signedBody: body, body },
+    { label: 'accepts a signed empty body', signedBody: '', rawBody: Buffer.alloc(0) },
+    { label: 'accepts a signed nonempty body', signedBody: body, rawBody: Buffer.from(body, 'utf8') },
     { label: 'rejects a missing body', signedBody: '', status: 400, detail: 'No body for request' },
-    { label: 'rejects a null body', signedBody: '', body: null, status: 400, detail: 'No body for request' },
-    { label: 'rejects a signed body replaced with an empty string', signedBody: body, body: '', status: 401, detail: 'Digest mismatch' },
-    { label: 'rejects a signed body removed from the request', signedBody: body, status: 400, detail: 'No body for request' }
+    { label: 'rejects a null body', signedBody: '', rawBody: null, status: 400, detail: 'No body for request' },
+    { label: 'rejects a signed body replaced with an empty body', signedBody: body, rawBody: Buffer.alloc(0), status: 401, detail: 'Digest mismatch' },
+    { label: 'rejects a signed body removed from the request', signedBody: body, status: 400, detail: 'No body for request' },
+    {
+      label: 'digests raw bytes rather than decoded text',
+      signedBody: Buffer.from([0x7b, 0xc3, 0x28, 0x7d]),
+      rawBody: Buffer.from([0x7b, 0xc3, 0x28, 0x7d])
+    },
+    {
+      label: 'rejects raw bytes that differ from the signed octets',
+      signedBody: body,
+      rawBody: Buffer.from(body + '\n', 'utf8'),
+      status: 401,
+      detail: 'Digest mismatch'
+    }
   ]
 
   for (const format of ['RFC 9421', 'Draft Cavage']) {

@@ -167,7 +167,7 @@ describe('HTTPSignature', async () => {
     const headers = {
       date: new Date().toUTCString(),
       host: URL.parse(origin).host,
-      digest: await digester.digest(body),
+      digest: await digester.digest(Buffer.from(body, 'utf8')),
       'content-type': 'application/activity+json',
       'User-Agent': 'activitypubbot-test/0.0.1'
     }
@@ -210,7 +210,7 @@ describe('HTTPSignature', async () => {
     const headers = {
       date: new Date().toUTCString(),
       host: URL.parse(origin).host,
-      digest: await digester.digest(body),
+      digest: await digester.digest(Buffer.from(body, 'utf8')),
       'User-Agent': 'activitypubbot-test/0.0.1'
     }
     const privateKey = await getPrivateKey(signerUser, remoteDomain)
