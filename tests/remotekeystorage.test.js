@@ -39,9 +39,18 @@ const UNSIGNED_OWNER_USER = 'remotekeystorageunsignedowner1'
 const THREADS_HOST = 'threads.net'
 const THREADS_USER = 'keyowner'
 const MALFORMED_PUBLIC_KEY_PEM = '-----BEGIN PUBLIC KEY-----\ninvalid\n-----END PUBLIC KEY-----\n'
-const KEY_FIXTURES = ['rsa', 'ed25519'].map(algorithm => [
+const KEY_FIXTURES = [
+  ['rsa', 'rsa'],
+  ['ed25519', 'ed25519'],
+  ['p256', 'ec', 'prime256v1'],
+  ['p384', 'ec', 'secp384r1']
+].map(([algorithm, asymmetricKeyType, namedCurve]) => [
   algorithm,
-  JSON.parse(readFileSync(new URL(`./fixtures/${algorithm}-multikey.json`, import.meta.url)))
+  {
+    ...JSON.parse(readFileSync(new URL(`./fixtures/${algorithm}-multikey.json`, import.meta.url))),
+    asymmetricKeyType,
+    namedCurve
+  }
 ])
 
 function assertPublicKey (result, actorId, publicKeyPem) {
@@ -162,12 +171,18 @@ describe('RemoteKeyStorage', async () => {
                 assert.deepStrictEqual(rows, [])
               } else {
                 assertPublicKey(result, actorId, fixture.publicKeyPem)
-                assert.strictEqual(result.publicKey.asymmetricKeyType, algorithm)
+                assert.strictEqual(result.publicKey.asymmetricKeyType, fixture.asymmetricKeyType)
+                if (fixture.namedCurve) {
+                  assert.strictEqual(result.publicKey.asymmetricKeyDetails.namedCurve, fixture.namedCurve)
+                }
 
                 const cached = await storage.getPublicKey(keyId)
 
                 assertPublicKey(cached, actorId, fixture.publicKeyPem)
-                assert.strictEqual(cached.publicKey.asymmetricKeyType, algorithm)
+                assert.strictEqual(cached.publicKey.asymmetricKeyType, fixture.asymmetricKeyType)
+                if (fixture.namedCurve) {
+                  assert.strictEqual(cached.publicKey.asymmetricKeyDetails.namedCurve, fixture.namedCurve)
+                }
               }
               assert.deepStrictEqual(getActor.mock.calls.map(call => call.arguments), [[actorId]])
               assert.ok(scope.isDone())
