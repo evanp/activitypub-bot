@@ -11,6 +11,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-14
+
 ### Added
 
 - Add four tests for embedded keys with fragment identifiers in `authentication`
@@ -31,6 +33,14 @@ and this project adheres to
   `HTTPSignature.validate()` now accepts a `KeyObject`.
 - Omit the `alg` parameter from `Accept-Signature` response headers, leaving
   signature algorithm selection to the signer.
+- Update runtime and optional dependencies: @socialwebfoundation/ap-components,
+  activitypub-webfinger, activitystrea.ms, express-rate-limit, redis, and mysql2.
+- Use multiformats for Multikey decoding.
+- Update locked runtime dependencies, including bcp-47-match, DOMPurify,
+  webfinger, lru.min, sql-escaper, node-gyp, and the Redis client and modules.
+- Update development dependencies, including @evanp/activitypub-nock, nock,
+  @mswjs/interceptors, cross-spawn, rettime, typescript-eslint and its related
+  packages, ignore, brace-expansion, and minimatch.
 
 ### Fixed
 
@@ -2040,7 +2050,8 @@ Hot patch on the `stable` branch.
 - Docker multi-platform build workflow.
 - Dependabot configuration.
 
-[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.59.0...HEAD
+[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.60.0...HEAD
+[0.60.0]: https://github.com/evanp/activitypub-bot/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/evanp/activitypub-bot/compare/v0.58.1...v0.59.0
 [0.58.1]: https://github.com/evanp/activitypub-bot/compare/v0.58.0...v0.58.1
 [0.58.0]: https://github.com/evanp/activitypub-bot/compare/v0.57.1...v0.58.0
