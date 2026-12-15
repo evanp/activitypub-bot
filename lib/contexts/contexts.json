@@ -229,6 +229,78 @@
     }
   },
   {
+    "name": "FEP 2fa1",
+    "urls": [
+      "https://w3id.org/fep/2fa1",
+      "https://w3id.org/fep/2fa1/",
+      "https://w3id.org/fep/2fa1.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "Form": "https://w3id.org/fep/2fa1#Form",
+        "Topic": "https://w3id.org/fep/2fa1#Topic",
+        "Category": {
+          "@id": "http://www.w3.org/2004/02/skos/core#Concept",
+          "@context": {
+            "name": "http://www.w3.org/2004/02/skos/core#prefLabel",
+            "nameMap": {
+              "@id": "http://www.w3.org/2004/02/skos/core#prefLabel",
+              "@container": "@language"
+            },
+            "summary": "http://www.w3.org/2004/02/skos/core#definition",
+            "summaryMap": {
+              "@id": "http://www.w3.org/2004/02/skos/core#definition",
+              "@container": "@language"
+            }
+          }
+        },
+        "inScheme": {
+          "@id": "http://www.w3.org/2004/02/skos/core#inScheme",
+          "@type": "@id"
+        },
+        "broader": {
+          "@id": "http://www.w3.org/2004/02/skos/core#broader",
+          "@type": "@id"
+        },
+        "exactMatch": {
+          "@id": "http://www.w3.org/2004/02/skos/core#exactMatch",
+          "@type": "@id"
+        },
+        "closeMatch": {
+          "@id": "http://www.w3.org/2004/02/skos/core#closeMatch",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
+    "name": "FEP 336f",
+    "urls": [
+      "https://w3id.org/fep/336f",
+      "https://w3id.org/fep/336f/",
+      "https://w3id.org/fep/336f.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "fep336f": "https://w3id.org/fep/336f#",
+        "gts": "https://gotosocial.org/ns#",
+        "CoauthorAuthorization": "fep336f:CoauthorAuthorization",
+        "coauthors": {
+          "@id": "fep336f:coauthors",
+          "@container": "@set"
+        },
+        "interactingObject": {
+          "@id": "gts:interactingObject",
+          "@type": "@id"
+        },
+        "interactionTarget": {
+          "@id": "gts:interactionTarget",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
     "name": "FEP 34c1",
     "urls": [
       "https://w3id.org/fep/34c1",
@@ -334,6 +406,23 @@
           }
         }
       ]
+    }
+  },
+  {
+    "name": "FEP 4f18",
+    "urls": [
+      "https://w3id.org/fep/4f18",
+      "https://w3id.org/fep/4f18/",
+      "https://w3id.org/fep/4f18.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "networkTime": {
+          "@id": "https://w3id.org/fep/4f18#networkTime",
+          "@type": "xsd:unsignedLong"
+        }
+      }
     }
   },
   {
@@ -484,6 +573,62 @@
         "featureAuthorization": {
           "@id": "https://w3id.org/fep/7aa9#featureAuthorization",
           "@type": "@id"
+        },
+        "featuredCollections": {
+          "@id": "https://w3id.org/fep/7aa9#featuredCollections",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
+    "name": "FEP 7bad",
+    "urls": [
+      "https://w3id.org/fep/7bad",
+      "https://w3id.org/fep/7bad/",
+      "https://w3id.org/fep/7bad.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "createActivity": {
+          "@id": "https://w3id.org/fep/7bad#createActivity",
+          "@type": "@id"
+        },
+        "updateActivity": {
+          "@id": "https://w3id.org/fep/7bad#updateActivity",
+          "@type": "@id"
+        },
+        "deleteActivity": {
+          "@id": "https://w3id.org/fep/7bad#deleteActivity",
+          "@type": "@id"
+        },
+        "addActivity": {
+          "@id": "https://w3id.org/fep/7bad#addActivity",
+          "@type": "@id"
+        },
+        "removeActivity": {
+          "@id": "https://w3id.org/fep/7bad#removeActivity",
+          "@type": "@id"
+        },
+        "acceptActivity": {
+          "@id": "https://w3id.org/fep/7bad#acceptActivity",
+          "@type": "@id"
+        },
+        "rejectActivity": {
+          "@id": "https://w3id.org/fep/7bad#rejectActivity",
+          "@type": "@id"
+        },
+        "undoActivity": {
+          "@id": "https://w3id.org/fep/7bad#undoActivity",
+          "@type": "@id"
+        },
+        "addActivityAsTarget": {
+          "@id": "https://w3id.org/fep/7bad#addActivityAsTarget",
+          "@type": "@id"
+        },
+        "removeActivityAsTarget": {
+          "@id": "https://w3id.org/fep/7bad#removeActivityAsTarget",
+          "@type": "@id"
         }
       }
     }
@@ -537,7 +682,6 @@
     ],
     "document": {
       "@context": {
-        "AttendeesCollection": "https://w3id.org/fep/8a8e/AttendeesCollection",
         "EventCancelled": "https://w3id.org/fep/8a8e/EventCancelled",
         "EventMovedOnline": "https://w3id.org/fep/8a8e/EventMovedOnline",
         "EventPostponed": "https://w3id.org/fep/8a8e/EventPostponed",
@@ -545,8 +689,6 @@
         "EventScheduled": "https://w3id.org/fep/8a8e/EventScheduled",
         "EventStatusType": "https://w3id.org/fep/8a8e/EventStatusType",
         "EventTentative": "https://w3id.org/fep/8a8e/EventTentative",
-        "OrganizersCollection": "https://w3id.org/fep/8a8e/OrganizersCollection",
-        "attendees": "https://w3id.org/fep/8a8e/attendees",
         "category": {
           "@container": "@list",
           "@id": "https://w3id.org/fep/8a8e/category"
@@ -555,22 +697,28 @@
           "@id": "https://w3id.org/fep/8a8e/displayEndTime",
           "@type": "http://www.w3.org/2001/XMLSchema#boolean"
         },
+        "eventCommerciality": {
+          "@id": "https://w3id.org/fep/8a8e/eventCommerciality",
+          "@type": "http://www.w3.org/2001/XMLSchema#string"
+        },
+        "eventMonetization": {
+          "@id": "https://w3id.org/fep/8a8e/eventMonetization",
+          "@type": "http://www.w3.org/2001/XMLSchema#string"
+        },
         "eventStatus": {
           "@id": "https://w3id.org/fep/8a8e/eventStatus",
           "@type": "@vocab"
         },
         "externalParticipationUrl": "https://w3id.org/fep/8a8e/externalParticipationUrl",
         "isBannerImage": "https://w3id.org/fep/8a8e/isBannerImage",
+        "isAllDayEvent": {
+          "@id": "https://w3id.org/fep/8a8e/isAllDayEvent",
+          "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+        },
         "joinMode": "https://w3id.org/fep/8a8e/joinMode",
-        "organizers": "https://w3id.org/fep/8a8e/organizers",
         "previousStartTime": {
           "@id": "https://w3id.org/fep/8a8e/previousStartTime",
           "@type": "@vocab"
-        },
-        "requiredJoinVisibility": {
-          "@container": "@list",
-          "@id": "https://w3id.org/fep/8a8e/requiredJoinVisibility",
-          "@type": "http://www.w3.org/2001/XMLSchema#anyURI"
         },
         "timezone": "https://w3id.org/fep/8a8e/timezone",
         "upcomingEvents": {
@@ -718,6 +866,23 @@
     }
   },
   {
+    "name": "FEP ae51",
+    "urls": [
+      "https://w3id.org/fep/ae51",
+      "https://w3id.org/fep/ae51/",
+      "https://w3id.org/fep/ae51.jsonld",
+      "https://w3id.org/fep/ae51/context.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "contentUrl": {
+          "@id": "https://w3id.org/fep/ae51#contentUrl",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
     "name": "FEP b06c",
     "urls": [
       "https://w3id.org/fep/b06c",
@@ -743,6 +908,22 @@
       "@context": {
         "history": {
           "@id": "https://w3id.org/fep/bad1/history",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
+    "name": "FEP c0a8",
+    "urls": [
+      "https://w3id.org/fep/c0a8",
+      "https://w3id.org/fep/c0a8/",
+      "https://w3id.org/fep/c0a8.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "governableEvents": {
+          "@id": "https://w3id.org/fep/c0a8#governableEvents",
           "@type": "@id"
         }
       }
@@ -841,6 +1022,26 @@
     }
   },
   {
+    "name": "FEP e03f",
+    "urls": [
+      "https://w3id.org/fep/e03f",
+      "https://w3id.org/fep/e03f/",
+      "https://w3id.org/fep/e03f.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "placeSearch": {
+          "@id": "https://w3id.org/fep/e03f#placeSearch",
+          "@type": "@id"
+        },
+        "placeCoverage": {
+          "@id": "https://w3id.org/fep/e03f#placeCoverage",
+          "@type": "@id"
+        }
+      }
+    }
+  },
+  {
     "name": "FEP e4de",
     "urls": [
       "https://w3id.org/fep/e4de",
@@ -898,6 +1099,69 @@
           }
         }
       ]
+    }
+  },
+  {
+    "name": "FEP f12e",
+    "urls": [
+      "https://w3id.org/fep/f12e",
+      "https://w3id.org/fep/f12e/",
+      "https://w3id.org/fep/f12e.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "AttributionAuthorization": "https://w3id.org/fep/f12e/AttributionAuthorization",
+        "AttributionRequest": "https://w3id.org/fep/f12e/AttributionRequest",
+        "attributionAuthorization": {
+          "@id": "https://w3id.org/fep/f12e/attributionAuthorization",
+          "@type": "@id"
+        },
+        "attributions": "https://w3id.org/fep/f12e/attributions"
+      }
+    }
+  },
+  {
+    "name": "FEP f799",
+    "urls": [
+      "https://w3id.org/fep/f799",
+      "https://w3id.org/fep/f799/",
+      "https://w3id.org/fep/f799.jsonld"
+    ],
+    "document": {
+      "@context": {
+        "fep-f799": "https://w3id.org/fep/f799#",
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "DeliverySuspension": "fep-f799:DeliverySuspension",
+        "deliveryController": {
+          "@id": "fep-f799:deliveryController",
+          "@type": "@id"
+        },
+        "controlledOrigin": {
+          "@id": "fep-f799:controlledOrigin",
+          "@container": "@set",
+          "@type": "xsd:string"
+        },
+        "targetInbox": {
+          "@id": "fep-f799:targetInbox",
+          "@type": "@id"
+        },
+        "targetOrigin": {
+          "@id": "fep-f799:targetOrigin",
+          "@type": "xsd:string"
+        },
+        "announcement": {
+          "@id": "fep-f799:announcement",
+          "@type": "@id"
+        },
+        "status": {
+          "@id": "fep-f799:status",
+          "@type": "xsd:string"
+        },
+        "revision": {
+          "@id": "fep-f799:revision",
+          "@type": "xsd:integer"
+        }
+      }
     }
   },
   {

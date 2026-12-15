@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Update the bundled FEP-7aa9 and FEP-8a8e contexts to revision
+  `a02fa86d3966e55e3dabe52c7e68a0bb78519292`. FEP-8a8e removes
+  `AttendeesCollection`, `OrganizersCollection`, `attendees`, `organizers`,
+  and `requiredJoinVisibility`.
+
+### Fixed
+
+- Bundle the missing FEP-2fa1, 336f, 4f18, 7bad, ae51, c0a8, e03f, f12e,
+  and f799 JSON-LD contexts and their URL aliases for offline imports (#377).
+
 ## [0.60.0] - 2026-12-14
 
 ### Added

@@ -14,6 +14,17 @@ on 2026-10-20:
   `36fd172facf813083829be91b50d0ca0fce44ac0`.
 - [W3C Controlled Identifiers context](https://www.w3.org/ns/cid/v1).
 
+FEP-2fa1, 336f, 4f18, 7bad, ae51, c0a8, e03f, f12e, and f799 were added
+on 2026-12-15 from [FEP revision
+`a02fa86d3966e55e3dabe52c7e68a0bb78519292`](https://codeberg.org/fediverse/fep/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292).
+The source files are `fep/<id>/fep-<id>.jsonld`, except 336f and ae51,
+which use `fep/<id>/context.jsonld`.
+
+FEP-7aa9 and FEP-8a8e were updated from the same revision on 2026-12-15.
+FEP-7aa9 adds `featuredCollections`. FEP-8a8e adds `eventCommerciality`,
+`eventMonetization`, and `isAllDayEvent`, and removes `AttendeesCollection`,
+`OrganizersCollection`, `attendees`, `organizers`, and `requiredJoinVisibility`.
+
 The security, identity, data integrity, DID, multikey, GoToSocial, and miscellany
 contexts were moved unchanged from the previous inline registrations in
 `activitystreams.js`. The identity snapshot was originally bundled to avoid
@@ -27,6 +38,8 @@ FEP entries include the namespace URL, its trailing-slash form, and its
 `.jsonld` form. FEP-2e40 uses its documented `https://w3id.org/fep` URL and
 the original namespace document URL. The alternate FEP-888d context has its
 own document URL rather than overriding the primary context.
+FEP-ae51 also includes its documented
+`https://w3id.org/fep/ae51/context.jsonld` URL.
 
 Socialweb entries include the published version URLs and GitHub Pages document
 URLs. Minor-version aliases select the latest patch in that minor version.

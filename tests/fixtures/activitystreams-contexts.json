@@ -168,6 +168,73 @@
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n"
   },
   {
+    "name": "FEP 2fa1",
+    "urls": [
+      "https://w3id.org/fep/2fa1",
+      "https://w3id.org/fep/2fa1/",
+      "https://w3id.org/fep/2fa1.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/2fa1/fep-2fa1.jsonld",
+    "input": {
+      "id": "https://objects.example/notes/categories",
+      "type": "Note",
+      "name": "Outer activity label",
+      "summary": "Outer activity summary",
+      "attachment": [
+        {
+          "id": "https://w3id.org/fep/2fa1#Topic",
+          "type": "http://www.w3.org/2004/02/skos/core#ConceptScheme"
+        },
+        {
+          "id": "https://w3id.org/fep/2fa1#Form",
+          "type": "http://www.w3.org/2004/02/skos/core#ConceptScheme"
+        }
+      ],
+      "tag": {
+        "id": "https://objects.example/categories/engineering",
+        "type": "Category",
+        "name": "Engineering",
+        "nameMap": {
+          "en": "Engineering topic",
+          "eo": "Inĝenierarta temo"
+        },
+        "summary": "An engineering category",
+        "summaryMap": {
+          "en": "Engineering definition",
+          "eo": "Inĝenierarta difino"
+        },
+        "inScheme": "https://w3id.org/fep/2fa1#Topic",
+        "broader": "https://objects.example/categories/science",
+        "exactMatch": "https://vocabulary.example/concepts/engineering",
+        "closeMatch": "https://vocabulary.example/concepts/technology"
+      }
+    },
+    "nquads": "<https://objects.example/categories/engineering> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2004/02/skos/core#Concept> .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#broader> <https://objects.example/categories/science> .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#closeMatch> <https://vocabulary.example/concepts/technology> .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#definition> \"An engineering category\" .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#definition> \"Engineering definition\"@en .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#definition> \"Inĝenierarta difino\"@eo .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#exactMatch> <https://vocabulary.example/concepts/engineering> .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#inScheme> <https://w3id.org/fep/2fa1#Topic> .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#prefLabel> \"Engineering topic\"@en .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#prefLabel> \"Engineering\" .\n<https://objects.example/categories/engineering> <http://www.w3.org/2004/02/skos/core#prefLabel> \"Inĝenierarta temo\"@eo .\n<https://objects.example/notes/categories> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://objects.example/notes/categories> <https://www.w3.org/ns/activitystreams#attachment> <https://w3id.org/fep/2fa1#Form> .\n<https://objects.example/notes/categories> <https://www.w3.org/ns/activitystreams#attachment> <https://w3id.org/fep/2fa1#Topic> .\n<https://objects.example/notes/categories> <https://www.w3.org/ns/activitystreams#name> \"Outer activity label\" .\n<https://objects.example/notes/categories> <https://www.w3.org/ns/activitystreams#summary> \"Outer activity summary\" .\n<https://objects.example/notes/categories> <https://www.w3.org/ns/activitystreams#tag> <https://objects.example/categories/engineering> .\n<https://w3id.org/fep/2fa1#Form> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2004/02/skos/core#ConceptScheme> .\n<https://w3id.org/fep/2fa1#Topic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2004/02/skos/core#ConceptScheme> .\n"
+  },
+  {
+    "name": "FEP 336f",
+    "urls": [
+      "https://w3id.org/fep/336f",
+      "https://w3id.org/fep/336f/",
+      "https://w3id.org/fep/336f.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/336f/context.jsonld",
+    "input": {
+      "id": "https://objects.example/authorizations/coauthors",
+      "type": "CoauthorAuthorization",
+      "coauthors": [
+        {
+          "id": "https://actors.example/users/writer",
+          "type": "Person"
+        },
+        "https://actors.example/users/editor"
+      ],
+      "interactingObject": "https://objects.example/notes/joint-work",
+      "interactionTarget": "https://objects.example/collections/articles"
+    },
+    "nquads": "<https://actors.example/users/writer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .\n<https://objects.example/authorizations/coauthors> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/336f#CoauthorAuthorization> .\n<https://objects.example/authorizations/coauthors> <https://gotosocial.org/ns#interactingObject> <https://objects.example/notes/joint-work> .\n<https://objects.example/authorizations/coauthors> <https://gotosocial.org/ns#interactionTarget> <https://objects.example/collections/articles> .\n<https://objects.example/authorizations/coauthors> <https://w3id.org/fep/336f#coauthors> \"https://actors.example/users/editor\" .\n<https://objects.example/authorizations/coauthors> <https://w3id.org/fep/336f#coauthors> <https://actors.example/users/writer> .\n"
+  },
+  {
     "name": "FEP 34c1",
     "urls": [
       "https://w3id.org/fep/34c1",
@@ -236,6 +303,21 @@
       "type": "Note"
     },
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://www.w3.org/ns/activitystreams#endpoints> <https://activitystreams.test/objects/endpoints> .\n<https://activitystreams.test/objects/endpoints> <https://w3id.org/fep/3ab2#streamingControl> <https://activitystreams.test/values/streamingControl> .\n"
+  },
+  {
+    "name": "FEP 4f18",
+    "urls": [
+      "https://w3id.org/fep/4f18",
+      "https://w3id.org/fep/4f18/",
+      "https://w3id.org/fep/4f18.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/4f18/fep-4f18.jsonld",
+    "input": {
+      "id": "https://objects.example/objects/network-time",
+      "type": "Note",
+      "networkTime": "18446744073709551615"
+    },
+    "nquads": "<https://objects.example/objects/network-time> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://objects.example/objects/network-time> <https://w3id.org/fep/4f18#networkTime> \"18446744073709551615\"^^<http://www.w3.org/2001/XMLSchema#unsignedLong> .\n"
   },
   {
     "name": "FEP 5711",
@@ -344,9 +426,35 @@
         "FeaturedItem",
         "FeatureRequest",
         "FeatureAuthorization"
-      ]
+      ],
+      "featuredCollections": "https://objects.example/collections/featured"
     },
-    "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeatureAuthorization> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeatureRequest> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeaturedCollection> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeaturedItem> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#canFeature> <https://activitystreams.test/values/canFeature> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#featureAuthorization> <https://activitystreams.test/values/featureAuthorization> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#featuredObject> <https://activitystreams.test/values/featuredObject> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#topic> <https://activitystreams.test/values/topic> .\n"
+    "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeatureAuthorization> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeatureRequest> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeaturedCollection> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/7aa9#FeaturedItem> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#canFeature> <https://activitystreams.test/values/canFeature> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#featureAuthorization> <https://activitystreams.test/values/featureAuthorization> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#featuredCollections> <https://objects.example/collections/featured> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#featuredObject> <https://activitystreams.test/values/featuredObject> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/7aa9#topic> <https://activitystreams.test/values/topic> .\n",
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/7aa9/fep-7aa9.jsonld"
+  },
+  {
+    "name": "FEP 7bad",
+    "urls": [
+      "https://w3id.org/fep/7bad",
+      "https://w3id.org/fep/7bad/",
+      "https://w3id.org/fep/7bad.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/7bad/fep-7bad.jsonld",
+    "input": {
+      "id": "https://objects.example/objects/activity-references",
+      "type": "Note",
+      "createActivity": "https://objects.example/activities/create",
+      "updateActivity": "https://objects.example/activities/update",
+      "deleteActivity": "https://objects.example/activities/delete",
+      "addActivity": "https://objects.example/activities/add",
+      "removeActivity": "https://objects.example/activities/remove",
+      "acceptActivity": "https://objects.example/activities/accept",
+      "rejectActivity": "https://objects.example/activities/reject",
+      "undoActivity": "https://objects.example/activities/undo",
+      "addActivityAsTarget": "https://objects.example/activities/add-as-target",
+      "removeActivityAsTarget": "https://objects.example/activities/remove-as-target"
+    },
+    "nquads": "<https://objects.example/objects/activity-references> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#acceptActivity> <https://objects.example/activities/accept> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#addActivity> <https://objects.example/activities/add> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#addActivityAsTarget> <https://objects.example/activities/add-as-target> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#createActivity> <https://objects.example/activities/create> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#deleteActivity> <https://objects.example/activities/delete> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#rejectActivity> <https://objects.example/activities/reject> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#removeActivity> <https://objects.example/activities/remove> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#removeActivityAsTarget> <https://objects.example/activities/remove-as-target> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#undoActivity> <https://objects.example/activities/undo> .\n<https://objects.example/objects/activity-references> <https://w3id.org/fep/7bad#updateActivity> <https://objects.example/activities/update> .\n"
   },
   {
     "name": "FEP 844e",
@@ -393,7 +501,6 @@
     ],
     "input": {
       "id": "https://activitystreams.test/objects/context-test",
-      "attendees": "example-attendees",
       "category": [
         "example-category",
         "example-category-second"
@@ -403,28 +510,25 @@
       "externalParticipationUrl": "example-externalParticipationUrl",
       "isBannerImage": "example-isBannerImage",
       "joinMode": "example-joinMode",
-      "organizers": "example-organizers",
       "previousStartTime": "https://activitystreams.test/values/previousStartTime",
-      "requiredJoinVisibility": [
-        "example-requiredJoinVisibility",
-        "example-requiredJoinVisibility-second"
-      ],
       "timezone": "example-timezone",
       "upcomingEvents": "https://activitystreams.test/values/upcomingEvents",
       "type": [
         "Note",
-        "AttendeesCollection",
         "EventCancelled",
         "EventMovedOnline",
         "EventPostponed",
         "EventRescheduled",
         "EventScheduled",
         "EventStatusType",
-        "EventTentative",
-        "OrganizersCollection"
-      ]
+        "EventTentative"
+      ],
+      "eventCommerciality": "non-commercial",
+      "eventMonetization": "free",
+      "isAllDayEvent": true
     },
-    "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/AttendeesCollection> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventCancelled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventMovedOnline> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventPostponed> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventRescheduled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventScheduled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventStatusType> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventTentative> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/OrganizersCollection> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/attendees> \"example-attendees\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/category> _:c14n2 .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/displayEndTime> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/eventStatus> <https://activitystreams.test/values/eventStatus> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/externalParticipationUrl> \"example-externalParticipationUrl\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/isBannerImage> \"example-isBannerImage\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/joinMode> \"example-joinMode\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/organizers> \"example-organizers\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/previousStartTime> <https://activitystreams.test/values/previousStartTime> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/requiredJoinVisibility> _:c14n0 .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/timezone> \"example-timezone\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/upcomingEvents> <https://activitystreams.test/values/upcomingEvents> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-requiredJoinVisibility\"^^<http://www.w3.org/2001/XMLSchema#anyURI> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n3 .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-category-second\" .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-category\" .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n1 .\n_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-requiredJoinVisibility-second\"^^<http://www.w3.org/2001/XMLSchema#anyURI> .\n_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n"
+    "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventCancelled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventMovedOnline> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventPostponed> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventRescheduled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventScheduled> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventStatusType> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/8a8e/EventTentative> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/category> _:c14n1 .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/displayEndTime> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/eventCommerciality> \"non-commercial\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/eventMonetization> \"free\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/eventStatus> <https://activitystreams.test/values/eventStatus> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/externalParticipationUrl> \"example-externalParticipationUrl\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/isAllDayEvent> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/isBannerImage> \"example-isBannerImage\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/joinMode> \"example-joinMode\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/previousStartTime> <https://activitystreams.test/values/previousStartTime> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/timezone> \"example-timezone\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/8a8e/upcomingEvents> <https://activitystreams.test/values/upcomingEvents> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-category-second\" .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-category\" .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n0 .\n",
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/8a8e/fep-8a8e.jsonld"
   },
   {
     "name": "FEP 9091",
@@ -572,6 +676,22 @@
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#OriginReplace> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#PrefixReplace> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#RegexReplace> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#ServerMigration> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#ServerMigrationAcceptance> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/a427#ServerMove> .\n<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#acceptance> <https://activitystreams.test/values/acceptance> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#fromOrigin> \"example-fromOrigin\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#fromPrefix> \"example-fromPrefix\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#mapping> \"example-mapping\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#migration> <https://activitystreams.test/values/migration> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#pattern> \"example-pattern\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#replacement> \"example-replacement\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#rules> _:c14n1 .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#source> <https://activitystreams.test/values/source> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#state> \"example-state\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#target> <https://activitystreams.test/values/target> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#toOrigin> \"example-toOrigin\" .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/a427#toPrefix> \"example-toPrefix\" .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-rules-second\" .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"example-rules\" .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n0 .\n"
   },
   {
+    "name": "FEP ae51",
+    "urls": [
+      "https://w3id.org/fep/ae51",
+      "https://w3id.org/fep/ae51/",
+      "https://w3id.org/fep/ae51.jsonld",
+      "https://w3id.org/fep/ae51/context.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/ae51/context.jsonld",
+    "input": {
+      "id": "https://objects.example/notes/external-content",
+      "type": "Note",
+      "contentUrl": "https://content.example/articles/example"
+    },
+    "nquads": "<https://objects.example/notes/external-content> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://objects.example/notes/external-content> <https://w3id.org/fep/ae51#contentUrl> <https://content.example/articles/example> .\n"
+  },
+  {
     "name": "FEP b06c",
     "urls": [
       "https://w3id.org/fep/b06c",
@@ -599,6 +719,21 @@
       "type": "Note"
     },
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/bad1/history> <https://activitystreams.test/values/history> .\n"
+  },
+  {
+    "name": "FEP c0a8",
+    "urls": [
+      "https://w3id.org/fep/c0a8",
+      "https://w3id.org/fep/c0a8/",
+      "https://w3id.org/fep/c0a8.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/c0a8/fep-c0a8.jsonld",
+    "input": {
+      "id": "https://actors.example/users/organizer",
+      "type": "Person",
+      "governableEvents": "https://objects.example/collections/governable-events"
+    },
+    "nquads": "<https://actors.example/users/organizer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .\n<https://actors.example/users/organizer> <https://w3id.org/fep/c0a8#governableEvents> <https://objects.example/collections/governable-events> .\n"
   },
   {
     "name": "FEP c0e0",
@@ -700,6 +835,22 @@
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/de8d#emojiCatalog> <https://activitystreams.test/values/emojiCatalog> .\n<https://activitystreams.test/objects/context-test> <https://w3id.org/fep/de8d#emojiCategory> \"example-emojiCategory\" .\n"
   },
   {
+    "name": "FEP e03f",
+    "urls": [
+      "https://w3id.org/fep/e03f",
+      "https://w3id.org/fep/e03f/",
+      "https://w3id.org/fep/e03f.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/e03f/fep-e03f.jsonld",
+    "input": {
+      "id": "https://actors.example/services/place-search",
+      "type": "Service",
+      "placeSearch": "https://places.example/search",
+      "placeCoverage": "https://places.example/coverage"
+    },
+    "nquads": "<https://actors.example/services/place-search> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Service> .\n<https://actors.example/services/place-search> <https://w3id.org/fep/e03f#placeCoverage> <https://places.example/coverage> .\n<https://actors.example/services/place-search> <https://w3id.org/fep/e03f#placeSearch> <https://places.example/search> .\n"
+  },
+  {
     "name": "FEP e4de",
     "urls": [
       "https://w3id.org/fep/e4de",
@@ -747,6 +898,49 @@
       "type": "Note"
     },
     "nquads": "<https://activitystreams.test/objects/context-test> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://activitystreams.test/objects/context-test> <https://www.w3.org/ns/activitypub#endpoints> <https://activitystreams.test/objects/endpoints> .\n<https://activitystreams.test/objects/endpoints> <https://w3id.org/fep/f011#search> <https://activitystreams.test/values/search> .\n"
+  },
+  {
+    "name": "FEP f12e",
+    "urls": [
+      "https://w3id.org/fep/f12e",
+      "https://w3id.org/fep/f12e/",
+      "https://w3id.org/fep/f12e.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/f12e/fep-f12e.jsonld",
+    "input": {
+      "id": "https://objects.example/authorizations/attribution",
+      "type": [
+        "AttributionAuthorization",
+        "AttributionRequest"
+      ],
+      "attributionAuthorization": "https://objects.example/authorizations/requested-attribution",
+      "attributions": "https://objects.example/collections/attributions"
+    },
+    "nquads": "<https://objects.example/authorizations/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/f12e/AttributionAuthorization> .\n<https://objects.example/authorizations/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/f12e/AttributionRequest> .\n<https://objects.example/authorizations/attribution> <https://w3id.org/fep/f12e/attributionAuthorization> <https://objects.example/authorizations/requested-attribution> .\n<https://objects.example/authorizations/attribution> <https://w3id.org/fep/f12e/attributions> \"https://objects.example/collections/attributions\" .\n"
+  },
+  {
+    "name": "FEP f799",
+    "urls": [
+      "https://w3id.org/fep/f799",
+      "https://w3id.org/fep/f799/",
+      "https://w3id.org/fep/f799.jsonld"
+    ],
+    "source": "https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/f799/fep-f799.jsonld",
+    "input": {
+      "id": "https://objects.example/delivery-controls/suspension",
+      "type": "DeliverySuspension",
+      "deliveryController": "https://actors.example/services/delivery-controller",
+      "controlledOrigin": [
+        "https://primary-origin.example",
+        "https://secondary-origin.example"
+      ],
+      "targetInbox": "https://remote.example/shared/inbox",
+      "targetOrigin": "https://remote.example",
+      "announcement": "https://objects.example/notes/maintenance",
+      "status": "suspended",
+      "revision": "7"
+    },
+    "nquads": "<https://objects.example/delivery-controls/suspension> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/fep/f799#DeliverySuspension> .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#announcement> <https://objects.example/notes/maintenance> .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#controlledOrigin> \"https://primary-origin.example\" .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#controlledOrigin> \"https://secondary-origin.example\" .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#deliveryController> <https://actors.example/services/delivery-controller> .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#revision> \"7\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#status> \"suspended\" .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#targetInbox> <https://remote.example/shared/inbox> .\n<https://objects.example/delivery-controls/suspension> <https://w3id.org/fep/f799#targetOrigin> \"https://remote.example\" .\n"
   },
   {
     "name": "FEP fe34",

@@ -32,6 +32,36 @@ describe('Pre-registered Activity Streams contexts', () => {
     })
   }
 
+  for (const { context, type, property, value } of [
+    {
+      context: 'https://w3id.org/fep/336f',
+      type: 'Article',
+      property: 'coauthors',
+      value: { id: 'https://actors.example/users/writer', type: 'Person' }
+    },
+    {
+      context: 'https://w3id.org/fep/f799',
+      type: 'Service',
+      property: 'controlledOrigin',
+      value: 'https://origin.example'
+    }
+  ]) {
+    describe(`FEP ${context.split('/').at(-1)}`, () => {
+      it(`preserves a single ${property} value as a set when exporting offline`, async () => {
+        const object = await as2.import({
+          '@context': [AS_CONTEXT, context],
+          id: 'https://objects.example/objects/set-container',
+          type,
+          [property]: [structuredClone(value)]
+        })
+
+        const exported = await object.export({ useOriginalContext: true })
+
+        assert.deepEqual(exported[property], [value])
+      })
+    })
+  }
+
   describe(CID_CONTEXT, () => {
     it('imports controller and verification relationships offline as references', async () => {
       const actor = await as2.import({
