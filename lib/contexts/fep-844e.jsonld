@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "implements": {
+      "@id": "https://w3id.org/fep/844e/implements",
+      "@type": "@id",
+      "@container": "@set"
+    }
+  }
+}

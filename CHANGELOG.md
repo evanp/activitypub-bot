@@ -13,6 +13,8 @@ and this project adheres to
 
 ### Changed
 
+- Split bundled JSON-LD contexts into individual source documents, with names
+  and URL aliases in `lib/contexts/index.js`.
 - Update the bundled FEP-7aa9 and FEP-8a8e contexts to revision
   `a02fa86d3966e55e3dabe52c7e68a0bb78519292`. FEP-8a8e removes
   `AttendeesCollection`, `OrganizersCollection`, `attendees`, `organizers`,

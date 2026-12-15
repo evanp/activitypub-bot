@@ -1,0 +1,15 @@
+{
+  "_comment": [
+    "JSON-LD Context for FEP-34ec: Notification Collection Endpoint.",
+    "",
+    "This context defines the notifications endpoint property for",
+    "ActivityPub actors.",
+    "",
+    "See: https://w3id.org/fep/34ec"
+  ],
+  "@context": {
+    "fep34ec": "https://w3id.org/fep/34ec#",
+
+    "notifications": {"@id": "fep34ec:notifications", "@type": "@id"}
+  }
+}

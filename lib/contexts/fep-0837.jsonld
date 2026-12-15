@@ -1,0 +1,36 @@
+{
+  "@context": {
+    "vf": "https://w3id.org/valueflows/ont/vf#",
+    "Agreement": "vf:Agreement",
+    "Commitment": "vf:Commitment",
+    "Intent": "vf:Intent",
+    "Proposal": "vf:Proposal",
+    "action": "vf:action",
+    "availableQuantity": "vf:availableQuantity",
+    "hasUnit": "vf:hasUnit",
+    "hasNumericalValue": "vf:hasNumericalValue",
+    "purpose": "vf:purpose",
+    "publishes": "vf:publishes",
+    "reciprocal": "vf:reciprocal",
+    "resourceConformsTo": "vf:resourceConformsTo",
+    "resourceQuantity": "vf:resourceQuantity",
+    "availableQuantity": "vf:availableQuantity",
+    "minimumQuantity": "vf:minimumQuantity",
+    "satisfies": "vf:satisfies",
+    "stipulates": "vf:stipulates",
+    "stipulatesReciprocal": "vf:stipulatesReciprocal",
+    "unitBased": "vf:unitBased",
+    "OfferAgreement": {
+      "@id": "https://w3id.org/fep/0837/OfferAgreement",
+      "@type": "@id"
+    },
+    "AcceptAgreement": {
+      "@id": "https://w3id.org/fep/0837/AcceptAgreement",
+      "@type": "@id"
+    },
+    "RejectAgreement": {
+      "@id": "https://w3id.org/fep/0837/RejectAgreement",
+      "@type": "@id"
+    }
+  }
+}

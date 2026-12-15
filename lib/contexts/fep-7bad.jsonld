@@ -1,0 +1,44 @@
+{
+  "@context": {
+    "createActivity": {
+      "@id": "https://w3id.org/fep/7bad#createActivity",
+      "@type": "@id"
+    },
+    "updateActivity": {
+      "@id": "https://w3id.org/fep/7bad#updateActivity",
+      "@type": "@id"
+    },
+    "deleteActivity": {
+      "@id": "https://w3id.org/fep/7bad#deleteActivity",
+      "@type": "@id"
+    },
+    "addActivity": {
+      "@id": "https://w3id.org/fep/7bad#addActivity",
+      "@type": "@id"
+    },
+    "removeActivity": {
+      "@id": "https://w3id.org/fep/7bad#removeActivity",
+      "@type": "@id"
+    },
+    "acceptActivity": {
+      "@id": "https://w3id.org/fep/7bad#acceptActivity",
+      "@type": "@id"
+    },
+    "rejectActivity": {
+      "@id": "https://w3id.org/fep/7bad#rejectActivity",
+      "@type": "@id"
+    },
+    "undoActivity": {
+      "@id": "https://w3id.org/fep/7bad#undoActivity",
+      "@type": "@id"
+    },
+    "addActivityAsTarget": {
+      "@id": "https://w3id.org/fep/7bad#addActivityAsTarget",
+      "@type": "@id"
+    },
+    "removeActivityAsTarget": {
+      "@id": "https://w3id.org/fep/7bad#removeActivityAsTarget",
+      "@type": "@id"
+    }
+  }
+}

@@ -1,11 +1,12 @@
 # Bundled JSON-LD contexts
 
-`contexts.json` contains offline context documents and their URL aliases.
-`activitystreams.js` registers these with activitystrea.ms at module load.
+`index.js` contains context names and URL aliases, and loads each document
+from a separate `.jsonld` file. `activitystreams.js` registers these with
+activitystrea.ms at module load.
 Registration enables JSON-LD parsing; it does not implement the protocols
 described by these contexts.
 
-The FEP and socialweb documents were copied from the local source repositories
+The original FEP and socialweb snapshots use the source revisions imported
 on 2026-10-20:
 
 - [FEP](https://codeberg.org/fediverse/fep), local revision
@@ -30,8 +31,9 @@ contexts were moved unchanged from the previous inline registrations in
 `activitystreams.js`. The identity snapshot was originally bundled to avoid
 an unavailable redirect target.
 
-Only the document's `@context` is copied; ontology descriptions and example
-documents are not registered as contexts.
+The `.jsonld` files preserve complete upstream documents where available,
+including ontology descriptions. Context resolution uses only their `@context`.
+Ontology and example documents without a context are not registered.
 FEPs without a context document have no registration.
 
 FEP entries include the namespace URL, its trailing-slash form, and its

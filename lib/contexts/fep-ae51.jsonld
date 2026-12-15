@@ -1,0 +1,8 @@
+{
+  "@context": {
+    "contentUrl": {
+      "@id": "https://w3id.org/fep/ae51#contentUrl",
+      "@type": "@id"
+    }
+  }
+}

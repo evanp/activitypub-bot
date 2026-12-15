@@ -1,0 +1,13 @@
+{
+  "@context": {
+    "oauth": "https://purl.archive.org/socialweb/oauth#",
+    "redirectURI": {
+      "@id": "oauth:redirectURI",
+      "@type": "xsd:anyURI"
+    },
+    "objectIDAsClientID": {
+      "@id": "oauth:objectIDAsClientID",
+      "@type": "xsd:boolean"
+    }
+  }
+}
