@@ -13,6 +13,8 @@ and this project adheres to
 
 ### Changed
 
+- Move storage modules into `lib/storage/` and worker modules into
+  `lib/worker/`, updating imports.
 - Split bundled JSON-LD contexts into individual source documents, with names
   and URL aliases in `lib/contexts/index.js`.
 - Update the bundled FEP-7aa9 and FEP-8a8e contexts to revision

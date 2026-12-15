@@ -3,7 +3,7 @@ import assert from 'node:assert'
 
 import Logger from 'pino'
 
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
 describe('SignaturePolicyStorage', async () => {

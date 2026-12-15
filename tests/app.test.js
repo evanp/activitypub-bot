@@ -12,7 +12,7 @@ import { makeApp } from '../lib/app.js'
 import DoNothingBot from '../lib/bots/donothing.js'
 import BotFactory from '../lib/botfactory.js'
 import as2 from '../lib/activitystreams.js'
-import { Worker } from '../lib/worker.js'
+import { Worker } from '../lib/worker/worker.js'
 import { JobReaper } from '../lib/jobreaper.js'
 
 import { cleanupTestData, getTestDatabaseUrl, getTestRedisUrl, cleanupRedis } from './utils/db.js'

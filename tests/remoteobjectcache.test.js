@@ -3,7 +3,7 @@ import assert from 'node:assert'
 
 import Logger from 'pino'
 
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
 const REMOTE_HOST = 'social.remoteobjectcache.test'

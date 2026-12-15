@@ -16,7 +16,7 @@ import {
   makeObject
 } from '@evanp/activitypub-nock'
 
-import { KeyStorage } from '../lib/keystorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
@@ -24,9 +24,9 @@ import as2 from '../lib/activitystreams.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { RequestThrottler } from '../lib/requestthrottler.js'
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 import { assertRfc9421Signature, assertRfc9421SignatureInput } from './utils/rfc9421-assertions.js'

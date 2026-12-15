@@ -4,8 +4,8 @@ import assert from 'node:assert'
 import Logger from 'pino'
 
 import as2 from '../lib/activitystreams.js'
-import { KeyStorage } from '../lib/keystorage.js'
-import { ActorStorage } from '../lib/actorstorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
+import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ServerStats } from '../lib/serverstats.js'
 

@@ -3,7 +3,7 @@ import assert from 'node:assert'
 
 import Logger from 'pino'
 
-import { KeyStorage } from '../lib/keystorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 

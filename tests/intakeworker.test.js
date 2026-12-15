@@ -8,26 +8,26 @@ import {
 } from '@evanp/activitypub-nock'
 
 import as2 from '../lib/activitystreams.js'
-import { KeyStorage } from '../lib/keystorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
-import { ActorStorage } from '../lib/actorstorage.js'
-import { ObjectStorage } from '../lib/objectstorage.js'
+import { ActorStorage } from '../lib/storage/actorstorage.js'
+import { ObjectStorage } from '../lib/storage/objectstorage.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
-import { EndpointCache } from '../lib/endpointcache.js'
+import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { ActivityDeliverer } from '../lib/activitydeliverer.js'
 import { ActivityHandler } from '../lib/activityhandler.js'
 import { Authorizer } from '../lib/authorizer.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
-import { DeliveryWorker } from '../lib/deliveryworker.js'
+import { DeliveryWorker } from '../lib/worker/deliveryworker.js'
 import { JobQueue } from '../lib/jobqueue.js'
 import { RequestThrottler } from '../lib/requestthrottler.js'
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import DoNothingBot from '../lib/bots/donothing.js'
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
@@ -102,7 +102,7 @@ describe('IntakeWorker', async () => {
   })
 
   it('can import the library', async () => {
-    IntakeWorker = (await import('../lib/intakeworker.js')).IntakeWorker
+    IntakeWorker = (await import('../lib/worker/intakeworker.js')).IntakeWorker
     assert.ok(IntakeWorker)
     assert.equal(typeof IntakeWorker, 'function')
   })

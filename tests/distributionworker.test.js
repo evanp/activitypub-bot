@@ -11,7 +11,7 @@ import {
 } from '@evanp/activitypub-nock'
 
 import as2 from '../lib/activitystreams.js'
-import { KeyStorage } from '../lib/keystorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
@@ -21,8 +21,8 @@ import { Digester } from '../lib/digester.js'
 import { JobQueue } from '../lib/jobqueue.js'
 import { RequestThrottler } from '../lib/requestthrottler.js'
 import { ThrottleError } from '../lib/errors/throttleerror.js'
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 import { RecoverableError } from '../lib/errors/recoverableerror.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
@@ -81,7 +81,7 @@ describe('DistributionWorker', async () => {
   before(async () => {
     logger = Logger({ level: 'silent' })
     formatter = new UrlFormatter(origin)
-    DistributionWorker = (await import('../lib/distributionworker.js')).DistributionWorker
+    DistributionWorker = (await import('../lib/worker/distributionworker.js')).DistributionWorker
     connection = await createMigratedTestConnection()
     await cleanupTestData(connection, {
       usernames: testUsernames,

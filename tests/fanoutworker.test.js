@@ -10,21 +10,21 @@ import {
 } from '@evanp/activitypub-nock'
 
 import as2 from '../lib/activitystreams.js'
-import { KeyStorage } from '../lib/keystorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
-import { ActorStorage } from '../lib/actorstorage.js'
+import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
-import { EndpointCache } from '../lib/endpointcache.js'
-import { DistributionWorker } from '../lib/distributionworker.js'
+import { EndpointCache } from '../lib/storage/endpointcache.js'
+import { DistributionWorker } from '../lib/worker/distributionworker.js'
 import { JobQueue } from '../lib/jobqueue.js'
 import { RequestThrottler } from '../lib/requestthrottler.js'
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
@@ -84,7 +84,7 @@ describe('FanoutWorker', async () => {
   })
 
   it('can import the library', async () => {
-    FanoutWorker = (await import('../lib/fanoutworker.js')).FanoutWorker
+    FanoutWorker = (await import('../lib/worker/fanoutworker.js')).FanoutWorker
     assert.ok(FanoutWorker)
     assert.equal(typeof FanoutWorker, 'function')
   })

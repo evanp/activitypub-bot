@@ -5,23 +5,23 @@ import Logger from 'pino'
 
 import as2 from '../lib/activitystreams.js'
 import { ActivityHandler } from '../lib/activityhandler.js'
-import { ObjectStorage } from '../lib/objectstorage.js'
-import { KeyStorage } from '../lib/keystorage.js'
+import { ObjectStorage } from '../lib/storage/objectstorage.js'
+import { KeyStorage } from '../lib/storage/keystorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
-import { ActorStorage } from '../lib/actorstorage.js'
+import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
-import { EndpointCache } from '../lib/endpointcache.js'
+import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { Authorizer } from '../lib/authorizer.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
 import { JobQueue } from '../lib/jobqueue.js'
 import DoNothingBot from '../lib/bots/donothing.js'
 import { RequestThrottler } from '../lib/requestthrottler.js'
-import { RemoteObjectCache } from '../lib/remoteobjectcache.js'
-import { SignaturePolicyStorage } from '../lib/signaturepolicystorage.js'
+import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
+import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
@@ -88,7 +88,7 @@ describe('DeliveryWorker', async () => {
   })
 
   it('can import the library', async () => {
-    DeliveryWorker = (await import('../lib/deliveryworker.js')).DeliveryWorker
+    DeliveryWorker = (await import('../lib/worker/deliveryworker.js')).DeliveryWorker
     assert.ok(DeliveryWorker)
     assert.equal(typeof DeliveryWorker, 'function')
   })

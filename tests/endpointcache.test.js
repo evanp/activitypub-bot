@@ -3,7 +3,7 @@ import assert from 'node:assert'
 
 import Logger from 'pino'
 
-import { EndpointCache } from '../lib/endpointcache.js'
+import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
 
 const REMOTE_HOST = 'social.endpointcache.test'

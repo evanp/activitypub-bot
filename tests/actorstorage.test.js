@@ -1,7 +1,7 @@
 import { describe, it, before, after } from 'node:test'
 import assert from 'node:assert'
 
-import { ActorStorage } from '../lib/actorstorage.js'
+import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { UrlFormatter } from '../lib/urlformatter.js'
 import as2 from '../lib/activitystreams.js'
 
