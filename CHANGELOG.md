@@ -11,16 +11,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-17
+
 ### Changed
 
 - Move storage modules into `lib/storage/` and worker modules into
   `lib/worker/`, updating imports.
 - Split bundled JSON-LD contexts into individual source documents, with names
   and URL aliases in `lib/contexts/index.js`.
-- Update the bundled FEP-7aa9 and FEP-8a8e contexts to revision
-  `a02fa86d3966e55e3dabe52c7e68a0bb78519292`. FEP-8a8e removes
-  `AttendeesCollection`, `OrganizersCollection`, `attendees`, `organizers`,
-  and `requiredJoinVisibility`.
+- Update the bundled FEP-7aa9 and FEP-8a8e contexts.
 
 ### Fixed
 
@@ -2066,7 +2065,8 @@ Hot patch on the `stable` branch.
 - Docker multi-platform build workflow.
 - Dependabot configuration.
 
-[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.60.0...HEAD
+[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.60.1...HEAD
+[0.60.1]: https://github.com/evanp/activitypub-bot/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/evanp/activitypub-bot/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/evanp/activitypub-bot/compare/v0.58.1...v0.59.0
 [0.58.1]: https://github.com/evanp/activitypub-bot/compare/v0.58.0...v0.58.1
