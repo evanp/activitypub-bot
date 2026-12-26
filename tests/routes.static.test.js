@@ -26,5 +26,8 @@ describe('static routes', () => {
     if (app) await app.cleanup()
   })
 
-  noCorsTests(() => app, () => [{ path: '/js/ap-components.min.js' }])
+  noCorsTests(() => app, () => [
+    { path: '/js/ap-components.min.js' },
+    { path: '/css/default.css' }
+  ])
 })

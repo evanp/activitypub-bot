@@ -31,7 +31,7 @@
   "homepage": "https://github.com/evanp/activitypub-bot#readme",
   "dependencies": {
     "@isaacs/ttlcache": "^2.1.4",
-    "@socialwebfoundation/ap-components": "^1.4.6",
+    "@socialwebfoundation/ap-components": "^2.0.0",
     "activitypub-webfinger": "^0.5.2",
     "activitystrea.ms": "^4.1.3",
     "cors": "^2.8.6",

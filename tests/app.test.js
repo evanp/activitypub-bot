@@ -81,15 +81,28 @@ describe('app', async () => {
     await request(app).get('/js/ap-components.min.js')
       .set('If-None-Match', response.headers.etag).expect(304)
   })
-  it('loads profile components from the local bundle', async () => {
+  it('serves the installed component stylesheet with cache revalidation', async () => {
+    const response = await request(app).get('/css/default.css').expect(200)
+    assert.match(response.headers['content-type'], /text\/css/)
+    assert.match(response.headers['cache-control'], /max-age=0/)
+    assert.ok(response.headers.etag)
+    const source = await readFile(fileURLToPath(import.meta.resolve('@socialwebfoundation/ap-components/themes/default.css')), 'utf8')
+    assert.strictEqual(response.text, source)
+    await request(app).get('/css/default.css')
+      .set('If-None-Match', response.headers.etag).expect(304)
+  })
+  it('loads profile components and styles from local assets', async () => {
     const response = await request(app).get(`/profile/${BOT_USERNAME}`).expect(200)
     assert.match(response.text, /import \{ ActivityPubElement \} from "\/js\/ap-components.min.js"/)
+    assert.match(response.text, /<link rel="stylesheet" href="\/css\/default.css">/)
     assert.doesNotMatch(response.text, /unpkg\.com|cdn\.jsdelivr\.net/)
     assert.doesNotMatch(response.text, /<script[^>]+src=/)
   })
-  it('does not expose other dependency files under /js/', async () => {
+  it('does not expose other dependency files under asset routes', async () => {
     await request(app).get('/js/package.json').expect(404)
     await request(app).get('/js/index.js').expect(404)
+    await request(app).get('/css/package.json').expect(404)
+    await request(app).get('/css/index.js').expect(404)
   })
   it('does not authenticate signed requests to missing routes', async (t) => {
     const keyLookup = t.mock.method(app.locals.remoteKeyStorage, 'getPublicKey', async () => null)

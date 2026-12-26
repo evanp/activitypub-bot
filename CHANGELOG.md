@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Update @socialwebfoundation/ap-components to 2.0.0 and load its default
+  stylesheet on profile pages.
+
 ## [0.60.1] - 2026-12-17
 
 ### Changed
