@@ -13,8 +13,11 @@ and this project adheres to
 
 ### Changed
 
-- Update @socialwebfoundation/ap-components to 2.0.0 and load its default
-  stylesheet on profile pages.
+- Update @socialwebfoundation/ap-components and load its default stylesheet on
+  profile pages.
+- Update runtime and optional dependencies: express-rate-limit,
+  http-message-sig, mysql2, and structured-headers.
+- Update development dependencies: neostandard and its globals dependency.
 
 ## [0.60.1] - 2026-12-17
 
