@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-26
+
+### Added
+
+- Serve the default ap-components stylesheet at `GET /css/default.css`.
+
 ### Changed
 
 - Update @socialwebfoundation/ap-components and load its default stylesheet on
@@ -2073,7 +2079,8 @@ Hot patch on the `stable` branch.
 - Docker multi-platform build workflow.
 - Dependabot configuration.
 
-[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.60.1...HEAD
+[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.61.0...HEAD
+[0.61.0]: https://github.com/evanp/activitypub-bot/compare/v0.60.1...v0.61.0
 [0.60.1]: https://github.com/evanp/activitypub-bot/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/evanp/activitypub-bot/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/evanp/activitypub-bot/compare/v0.58.1...v0.59.0
