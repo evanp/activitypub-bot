@@ -38,7 +38,7 @@
     "csv-parse": "^7.0.0",
     "express": "^5.2.1",
     "express-rate-limit": "^8.3.2",
-    "http-message-sig": "^0.3.0",
+    "http-message-sig": "^0.4.0",
     "humanhash": "^1.0.4",
     "ipaddr.js": "^2.3.0",
     "multiformats": "^14.0.7",
