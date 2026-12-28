@@ -24,6 +24,7 @@ import DoNothingBot from '../lib/bots/donothing.js'
 import { makeDigest } from './utils/digest.js'
 import EventLoggingBot from './fixtures/eventloggingbot.js'
 import { receiveUnicodeActivity } from './utils/unicode-receive.js'
+import { assertNonBlockingPublicDelivery } from './utils/blocked-public-handler.js'
 import { assertAcceptSignature } from './utils/rfc9421-assertions.js'
 import { cleanupTestData, getTestDatabaseUrl, getTestRedisUrl, cleanupRedis } from './utils/db.js'
 
@@ -394,6 +395,15 @@ describe('routes.sharedinbox', async () => {
     it('should appear in all inboxes', async () => {
       const lb = loggingBot
       assert.ok(lb.publics.has(activity.id))
+    })
+  })
+
+  it('returns 202 without waiting for a blocked onPublic handler', { timeout: 10000 }, async (t) => {
+    await assertNonBlockingPublicDelivery(t, app, {
+      path: '/shared/inbox',
+      botName: BOT_DIRECT,
+      username: REMOTE_ACTOR_3,
+      domain: REMOTE_HOST
     })
   })
 

@@ -16,6 +16,7 @@ import { makeDigest } from './utils/digest.js'
 import { cleanupTestData, getTestDatabaseUrl, getTestRedisUrl, cleanupRedis } from './utils/db.js'
 import EventLoggingBot from './fixtures/eventloggingbot.js'
 import { receiveUnicodeActivity } from './utils/unicode-receive.js'
+import { assertNonBlockingPublicDelivery } from './utils/blocked-public-handler.js'
 import { assertAcceptSignature } from './utils/rfc9421-assertions.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -488,64 +489,12 @@ describe('routes.inbox', async () => {
   })
 
   it('returns 202 without waiting for a blocked onPublic handler', { timeout: 10000 }, async (t) => {
-    const entered = Promise.withResolvers()
-    const release = Promise.withResolvers()
-    class BlockingBot extends EventLoggingBot {
-      async onPublic (activity) {
-        entered.resolve(activity.id)
-        await release.promise
-        await super.onPublic(activity)
-      }
-    }
-
-    const bot = new BlockingBot('routesinboxtestslow')
-    await bot.initialize(await lb._context.duplicate(bot.username))
-    testBots[bot.username] = bot
-    t.after(() => {
-      release.resolve()
-      delete testBots[bot.username]
+    await assertNonBlockingPublicDelivery(t, app, {
+      path: `/user/${INBOX_BOT_4}/inbox`,
+      botName: INBOX_BOT_4,
+      username: REMOTE_ACTOR_4,
+      domain: REMOTE_HOST
     })
-
-    const username = REMOTE_ACTOR_4
-    const path = `/user/${INBOX_BOT_4}/inbox`
-    const activity = await as2.import({
-      type: 'Activity',
-      actor: nockFormatDefault({ username }),
-      id: nockFormatDefault({ username, type: 'activity', num: 2 }),
-      to: ['as:Public', app.locals.formatter.format({ username: INBOX_BOT_4 })]
-    })
-    const body = await activity.write()
-    const digest = makeDigest(body)
-    const date = new Date().toUTCString()
-    const signature = await nockSignatureDefault({
-      method: 'POST', username, url: `${origin}${path}`, digest, date
-    })
-    const response = await request(app)
-      .post(path)
-      .send(body)
-      .set('Signature', signature)
-      .set('Date', date)
-      .set('Host', host)
-      .set('Digest', digest)
-      .set('Content-Type', 'application/activity+json')
-      .timeout({ response: 5000 })
-
-    assert.strictEqual(response.status, 202)
-    assert.strictEqual(await entered.promise, activity.id)
-    assert.strictEqual(bot.publics.size, 0)
-    const [jobs] = await app.locals.connection.query(
-      'SELECT payload FROM job WHERE queue_id = ? AND claimed_by IS NOT NULL',
-      { replacements: ['deliverpublic'] }
-    )
-    assert.ok(jobs.some(({ payload }) => {
-      const job = JSON.parse(payload)
-      return job.botKey === bot.username && job.activity.id === activity.id
-    }))
-
-    release.resolve()
-    await app.onIdle()
-    assert.ok(bot.publics.has(activity.id))
-    assert.ok(await app.locals.actorStorage.isInCollection(INBOX_BOT_4, 'inbox', activity))
   })
 
   describe('rejects an activity with no id', async () => {
