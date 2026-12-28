@@ -6,4 +6,4 @@ package-lock.json
 tests/
 CODE_OF_CONDUCT.md
 .eslint.config.js
-.markdownlint.json
+.markdownlint-cli2.jsonc
