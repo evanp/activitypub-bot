@@ -17,6 +17,10 @@ export default class EventLoggingBot extends Bot {
     return 'A bot that logs events that happen to it'
   }
 
+  get handlesPublic () {
+    return true
+  }
+
   async onMention (object, activity) {
     this.#mentions.set(activity.id, activity)
   }
