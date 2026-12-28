@@ -527,7 +527,8 @@ method is called after the like has been added to the
 
 #### async onPublic (activity)
 
-Handles public activities received through an actor inbox or the shared inbox.
+A background worker calls this method for public activities received through
+an actor inbox or the shared inbox, or forwarded by `BotContext.fanoutPublic()`.
 The default implementation throws an error if `this.handlesPublic` is false.
 
 #### async onAnnounce (object, activity)
@@ -579,6 +580,13 @@ This hook applies to the configured factory itself. The server does not
 automatically call `initializeNetwork()` on bots returned by `create()`; the
 factory is responsible for any network setup those bots need.
 
+#### get handlesPublic ()
+
+This boolean getter defaults to `false`. To receive public activities, implement
+`onPublic(activity)` on the factory and add `get handlesPublic () { return true }`
+to the factory class. The factory must opt in even if the bots it creates
+already handle public activities.
+
 #### get _context ()
 
 A protected getter for the context stored by `initialize()`. Use
@@ -600,8 +608,11 @@ returning the bot.
 
 #### async onPublic (activity)
 
-When a public activity is received at the shared inbox of the server, this
-method is called for the bot factory.
+A background worker calls this method on the factory itself for public
+activities received through an actor inbox or the shared inbox, or forwarded
+by `BotContext.fanoutPublic()`. Public fanout does not call `create()` for
+individual usernames. The default implementation throws an error if
+`this.handlesPublic` is false.
 
 ### BotContext
 
@@ -801,10 +812,17 @@ responsibility. Pair with `addFollowingUnsafe()` for symmetry.
 
 #### async fanoutPublic (activity)
 
-Invokes `onPublic(activity)` on every bot registered on the server, so one
-bot can forward a public activity it received through a side-channel
-(e.g. a relay-forwarded `Announce`) to all local bots. Errors in any
-individual bot's `onPublic` are logged and do not interrupt the fanout.
+Queues an activity for public delivery on this server. For example, a relay
+client can use this method to forward an `Announce` addressed to the relay's
+followers.
+
+The promise resolves once the fanout job is queued. If the activity ID is
+already in this process's cache of public activities, the method returns
+without queuing another job.
+
+A fanout worker queues a separate delivery for each configured bot or factory
+whose `handlesPublic` getter returns `true`. Delivery workers then call
+`onPublic(activity)` in the background.
 
 #### async getLastActivity (type, object)
 
@@ -826,9 +844,11 @@ use `onIdle()` to wait for it to finish.
 
 #### async onIdle ()
 
-Resolves when the background distribution queue has drained. Intended for test
-code that needs to wait for outbound activities to finish being delivered before
-asserting on their effects.
+Waits for the distribution and delivery queues to drain, including public
+fanout and delivery. In tests, use `await context.onIdle()` after
+`await context.fanoutPublic(activity)` before checking the effects of
+`onPublic()`. Calling `onIdle()` inside `onPublic()` would make the handler
+wait for its own job to finish.
 
 ### activitystrea.ms
 
