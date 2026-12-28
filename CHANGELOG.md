@@ -11,6 +11,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-28
+
 ### Added
 
 - Add `FanoutPublicWorker` to queue one delivery per bot or factory that opts
@@ -37,6 +39,7 @@ and this project adheres to
   inboxes (#375).
 - `app.onIdle()`, `ActivityDeliverer.onIdle()`, and `BotContext.onIdle()` now
   wait for public activity fanout and delivery (#375).
+- Update the optional mysql2 dependency in the lockfile (#389).
 
 ### Fixed
 
@@ -2116,7 +2119,8 @@ Hot patch on the `stable` branch.
 - Docker multi-platform build workflow.
 - Dependabot configuration.
 
-[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.61.0...HEAD
+[Unreleased]: https://github.com/evanp/activitypub-bot/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/evanp/activitypub-bot/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/evanp/activitypub-bot/compare/v0.60.1...v0.61.0
 [0.60.1]: https://github.com/evanp/activitypub-bot/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/evanp/activitypub-bot/compare/v0.59.0...v0.60.0
