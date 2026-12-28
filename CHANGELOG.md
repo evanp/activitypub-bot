@@ -13,16 +13,18 @@ and this project adheres to
 
 ### Added
 
-- Add `FanoutPublicWorker` and `DeliverPublicWorker` skeletons and unit tests
-  for queued public activity handling (#375).
+- Add `FanoutPublicWorker` to queue one delivery per bot or factory that opts
+  in to public activities. `DeliverPublicWorker` calls `onPublic()`, retries
+  throttled deliveries, and skips bots and factories removed from the
+  configuration (#375).
 - Test that `--help` and `-h` list every option and that the CLI passes each
   setting to the application.
 
 ### Changed
 
-- **Breaking change** — Bots that implement `onPublic(activity)` must also
-  override the `handlesPublic` getter to return `true`. It defaults to `false`,
-  and the base `onPublic()` now throws when called with that default (#375).
+- **Breaking change** — Bots and factories that implement `onPublic(activity)`
+  must also override the `handlesPublic` getter to return `true`. It defaults
+  to `false`, and the base `onPublic()` now throws with that default (#375).
 
 ### Fixed
 

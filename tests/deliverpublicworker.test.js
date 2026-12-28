@@ -88,12 +88,12 @@ describe('DeliverPublicWorker', () => {
   })
 
   for (const botKey of ['missing', 'toString']) {
-    it(`rejects the unconfigured registry key ${botKey} without creating a bot`, async (t) => {
+    it(`skips delivery for the unconfigured registry key ${botKey} without creating a bot`, async (t) => {
       const { worker, deliverer, bots } = makeFixture(t)
       const canCreate = t.mock.method(bots['*'], 'canCreate', async () => true)
       const create = t.mock.method(bots['*'], 'create', async () => bots.publisher)
 
-      await assert.rejects(worker.doJob({ activity, botKey }, 1))
+      await assert.doesNotReject(worker.doJob({ activity, botKey }, 1))
 
       assert.strictEqual(deliverer.deliverPublicToBot.mock.callCount(), 0)
       assert.strictEqual(canCreate.mock.callCount(), 0)
