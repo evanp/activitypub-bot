@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Extend `npm run lint` to run markdownlint-cli2 on Markdown alongside the
+  existing ESLint and neostandard checks. Run both checks before tests on
+  `main` and in the release workflow.
+
 ## [0.62.0] - 2026-12-28
 
 ### Added

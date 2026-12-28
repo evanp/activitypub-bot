@@ -1,5 +1,7 @@
 # activitypub.bot
 
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
+
 An ActivityPub server-side bot framework
 
 activitypub.bot is a [social bot](https://en.wikipedia.org/wiki/Social_bot)
@@ -608,9 +610,9 @@ factory is responsible for any network setup those bots need.
 #### get handlesPublic ()
 
 This boolean getter defaults to `false`. To receive public activities, implement
-`onPublic(activity)` on the factory and add `get handlesPublic () { return true }`
-to the factory class. The factory must opt in even if the bots it creates
-already handle public activities.
+`onPublic(activity)` on the factory and add
+`get handlesPublic () { return true }` to the factory class. The factory must
+opt in even if the bots it creates already handle public activities.
 
 #### get _context ()
 
@@ -886,6 +888,8 @@ objects.
 PRs accepted.
 
 JavaScript code should use [JavaScript Standard Style](https://standardjs.com).
+Run `npm run lint` to check JavaScript with ESLint and neostandard
+(`lint:js`) and Markdown with markdownlint-cli2 (`lint:md`).
 
 There is a test suite using the Node [test
 runner](https://nodejs.org/api/test.html#test-runner). Run `npm run test` to
