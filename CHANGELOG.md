@@ -18,6 +18,12 @@ and this project adheres to
 - Test that `--help` and `-h` list every option and that the CLI passes each
   setting to the application.
 
+### Changed
+
+- **Breaking change** — Bots that implement `onPublic(activity)` must also
+  override the `handlesPublic` getter to return `true`. It defaults to `false`,
+  and the base `onPublic()` now throws when called with that default (#375).
+
 ### Fixed
 
 - Honor `--allow-private` even when the `ALLOW_PRIVATE` environment variable

@@ -482,6 +482,13 @@ A getter for the type of the bot. This should be an Activity Streams 2.0 object
 type;
 the default is `Service`.
 
+#### get handlesPublic ()
+
+This boolean getter declares whether the bot handles public activities. It
+defaults to `false`. To opt in, implement `onPublic(activity)` and override
+the getter to return `true`. If your bot already implements `onPublic`, add
+`get handlesPublic () { return true }` to the class.
+
 #### get _context ()
 
 A protected
@@ -520,8 +527,8 @@ method is called after the like has been added to the
 
 #### async onPublic (activity)
 
-Called when the server receives a public activity to its shared inbox. This can
-be used to skim through ActivityPub network content.
+Handles public activities received through an actor inbox or the shared inbox.
+The default implementation throws an error if `this.handlesPublic` is false.
 
 #### async onAnnounce (object, activity)
 

@@ -56,6 +56,11 @@ describe('Bot interface', async () => {
     await app.cleanup()
   })
 
+  it('does not handle public activities by default', () => {
+    const bot = new Bot(BOT_USERNAME)
+    assert.strictEqual(bot.handlesPublic, false)
+  })
+
   it('serves the bot actor with the bot type', async () => {
     const response = await request(app)
       .get(`/user/${BOT_USERNAME}`)
