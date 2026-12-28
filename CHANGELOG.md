@@ -17,6 +17,8 @@ and this project adheres to
   in to public activities. `DeliverPublicWorker` calls `onPublic()`, retries
   throttled deliveries, and skips bots and factories removed from the
   configuration (#375).
+- Add `fanoutPublicWorkerCount` and `deliverPublicWorkerCount` options to
+  `makeApp()` to configure the two public worker pools (#375).
 - Test that `--help` and `-h` list every option and that the CLI passes each
   setting to the application.
 
@@ -25,9 +27,13 @@ and this project adheres to
 - **Breaking change** — Bots and factories that implement `onPublic(activity)`
   must also override the `handlesPublic` getter to return `true`. It defaults
   to `false`, and the base `onPublic()` now throws with that default (#375).
+- `app.onIdle()` and `ActivityDeliverer.onIdle()` now wait for public activity
+  fanout and delivery (#375).
 
 ### Fixed
 
+- Prevent slow `onPublic()` handlers from causing actor inbox timeouts. The
+  server now queues public activity handling before returning HTTP 202 (#375).
 - Honor `--allow-private` even when the `ALLOW_PRIVATE` environment variable
   is unset or false.
 
