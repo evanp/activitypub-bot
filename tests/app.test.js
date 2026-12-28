@@ -300,7 +300,7 @@ describe('app lifecycle', { timeout: 30000 }, () => {
   const origin = `https://${host}`
   const username = 'startupbot'
 
-  const makeLifecycleApp = (bots = { [username]: new DoNothingBot(username) }) => makeApp({
+  const makeLifecycleApp = (bots = { [username]: new DoNothingBot(username) }, workerCounts = {}) => makeApp({
     databaseUrl: 'sqlite::memory:',
     origin,
     bots,
@@ -308,7 +308,8 @@ describe('app lifecycle', { timeout: 30000 }, () => {
     deliveryWorkerCount: 1,
     distributionWorkerCount: 1,
     fanoutWorkerCount: 1,
-    intakeWorkerCount: 1
+    intakeWorkerCount: 1,
+    ...workerCounts
   })
 
   it('does not start workers or the job reaper during construction', async (t) => {
@@ -321,7 +322,7 @@ describe('app lifecycle', { timeout: 30000 }, () => {
     assert.strictEqual(reaperRuns.mock.callCount(), 0)
   })
 
-  it('starts each worker pool and the job reaper when requested', async (t) => {
+  it('starts each worker pool with the default public worker counts and one job reaper', async (t) => {
     const runs = t.mock.method(Worker.prototype, 'run')
     const reaperRuns = t.mock.method(JobReaper.prototype, 'run')
     const app = await makeLifecycleApp()
@@ -331,10 +332,32 @@ describe('app lifecycle', { timeout: 30000 }, () => {
 
     assert.deepStrictEqual(
       runs.mock.calls.map(call => call.this.constructor.name).sort(),
-      ['DeliveryWorker', 'DistributionWorker', 'FanoutWorker', 'IntakeWorker']
+      [
+        'DeliverPublicWorker',
+        'DeliverPublicWorker',
+        'DeliveryWorker',
+        'DistributionWorker',
+        'FanoutPublicWorker',
+        'FanoutWorker',
+        'IntakeWorker'
+      ]
     )
     assert.strictEqual(reaperRuns.mock.callCount(), 1)
   })
+
+  for (const [fanoutPublicWorkerCount, deliverPublicWorkerCount] of [[2, 3], [0, 3], [2, 0]]) {
+    it(`starts ${fanoutPublicWorkerCount} public fanout workers and ${deliverPublicWorkerCount} public delivery workers`, async (t) => {
+      const runs = t.mock.method(Worker.prototype, 'run', async () => {})
+      const app = await makeLifecycleApp(undefined, { fanoutPublicWorkerCount, deliverPublicWorkerCount })
+      t.after(() => app.cleanup())
+
+      await app.startWorkers()
+
+      const queues = runs.mock.calls.map(call => call.this.queueId)
+      assert.strictEqual(queues.filter(id => id === 'fanoutpublic').length, fanoutPublicWorkerCount)
+      assert.strictEqual(queues.filter(id => id === 'deliverpublic').length, deliverPublicWorkerCount)
+    })
+  }
 
   it('does not start duplicate workers or reapers when called twice', async (t) => {
     const runs = t.mock.method(Worker.prototype, 'run')
@@ -343,9 +366,10 @@ describe('app lifecycle', { timeout: 30000 }, () => {
     t.after(() => app.cleanup())
 
     await app.startWorkers()
+    const initialWorkerCount = runs.mock.callCount()
     await app.startWorkers()
 
-    assert.strictEqual(runs.mock.callCount(), 4)
+    assert.strictEqual(runs.mock.callCount(), initialWorkerCount)
     assert.strictEqual(reaperRuns.mock.callCount(), 1)
   })
 
