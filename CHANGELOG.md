@@ -11,6 +11,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Add `FanoutPublicWorker` and `DeliverPublicWorker` skeletons and unit tests
+  for queued public activity handling (#375).
+
 ## [0.61.0] - 2026-12-26
 
 ### Added
