@@ -67,22 +67,30 @@ The program can be configured with command-line arguments.
 Usage: activitypub-bot [options]
 
 Options:
-  --database-url <url>       Database connection URL
-  --origin <url>             Public origin URL for the server
-  --port <number>            Port to listen on
-  --bots-config-file <path>  Path to bots config module
-  --log-level <level>        Log level (e.g., info, debug)
-  --delivery <number>        Number of background delivery workers
-  --distribution <number>    Number of background distribution workers
-  --fanout <number>          Number of background fanout workers
-  --intake <number>          Number of background intake workers
-  --index-file <path>        HTML page to show at root path
-  --profile-file <path>      HTML page to show for bot profiles
-  --allow-private            flag to allow private network requests
-  --redis-url <url>          Redis connection URL for rate limiting
-  --trust-proxy <value>      Express 'trust proxy' setting (e.g. "1", "loopback", "true")
-  -h, --help                 Show this help
+  --database-url <url>        Database connection URL
+  --origin <url>              Public origin URL for the server
+  --port <number>             Port to listen on
+  --bots-config-file <path>   Path to bots config module
+  --log-level <level>         Log level (e.g., info, debug)
+  --delivery <number>         Number of background delivery workers
+  --distribution <number>     Number of background distribution workers
+  --fanout <number>           Number of background fanout workers
+  --intake <number>           Number of background intake workers
+  --fanout-public <number>    Number of background public fanout workers
+  --deliver-public <number>   Number of background public delivery workers
+  --index-file <path>         HTML page to show at root path
+  --profile-file <path>       HTML page to show for bot profiles
+  --allow-private             Flag to allow private network requests
+  --redis-url <url>           Redis connection URL for rate limiting
+  --trust-proxy <value>       Express 'trust proxy' setting (e.g. "1", "loopback", "true")
+  --domain-block-list <value> Filename of blocklist CSV
+  -h, --help                  Show this help
 ```
+
+For all six worker pools, the command-line flag overrides the environment
+variable even when the flag is set to `0`. A worker count of `0` disables
+that pool in this process. Jobs still enter the queue and will accumulate
+unless another process connected to the same database runs that pool.
 
 #### --database-url
 
@@ -146,10 +154,9 @@ a [DoNothingBot](#donothingbot) named `null`.
 
 #### --delivery
 
-The number of background delivery workers to run for this server. These workers
-accept and process remote activities that arrive at the server. If the server
-has a lot of traffic, and it's taking a while for bots to do their thing,
-increase this number.
+The number of workers that handle activities addressed to individual local
+bots and add them to each bot's inbox. Use `--deliver-public` to control
+how many workers call `onPublic()`.
 
 Falls back to the `DELIVERY` environment variable. Default is 2.
 
@@ -178,6 +185,24 @@ accept activities arriving at the shared inbox and route them to the appropriate
 local bots. If shared-inbox processing is a bottleneck, increase this number.
 
 Falls back to the `INTAKE` environment variable. Default is 2.
+
+#### --fanout-public
+
+The number of workers that fan out public activities. For each activity, a
+worker queues one delivery for each configured bot or factory whose
+`handlesPublic` getter returns `true`.
+
+Falls back to the `FANOUT_PUBLIC` environment variable. Default is 1.
+When calling `makeApp()` directly, set `fanoutPublicWorkerCount`.
+
+#### --deliver-public
+
+The number of workers that call `onPublic(activity)` on bots and factories.
+Both the actor inbox and the shared inbox can return HTTP 202 before these
+handlers finish.
+
+Falls back to the `DELIVER_PUBLIC` environment variable. Default is 2.
+When calling `makeApp()` directly, set `deliverPublicWorkerCount`.
 
 #### --index-file
 

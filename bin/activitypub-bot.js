@@ -22,6 +22,8 @@ const { values } = parseArgs({
     'redis-url': { type: 'string' },
     'trust-proxy': { type: 'string' },
     'domain-block-list': { type: 'string' },
+    'fanout-public': { type: 'string' },
+    'deliver-public': { type: 'string' },
     help: { type: 'boolean', short: 'h' }
   },
   allowPositionals: false
@@ -40,6 +42,8 @@ Options:
   --distribution <number>     Number of background distribution workers
   --fanout <number>           Number of background fanout workers
   --intake <number>           Number of background intake workers
+  --fanout-public <number>    Number of background public fanout workers
+  --deliver-public <number>   Number of background public delivery workers
   --index-file <path>         HTML page to show at root path
   --profile-file <path>       HTML page to show for bot profiles
   --allow-private             Flag to allow private network requests
@@ -79,10 +83,12 @@ const LOG_LEVEL =
   normalize(values['log-level']) ||
   process.env.LOG_LEVEL ||
   (process.env.NODE_ENV === 'test' ? 'silent' : 'info')
-const DELIVERY = parseNumber(values.delivery) || parseNumber(process.env.DELIVERY) || 2
-const DISTRIBUTION = parseNumber(values.distribution) || parseNumber(process.env.DISTRIBUTION) || 8
-const FANOUT = parseNumber(values.fanout) || parseNumber(process.env.FANOUT) || 4
-const INTAKE = parseNumber(values.intake) || parseNumber(process.env.INTAKE) || 2
+const DELIVERY = parseNumber(values.delivery) ?? parseNumber(process.env.DELIVERY) ?? 2
+const DISTRIBUTION = parseNumber(values.distribution) ?? parseNumber(process.env.DISTRIBUTION) ?? 8
+const FANOUT = parseNumber(values.fanout) ?? parseNumber(process.env.FANOUT) ?? 4
+const INTAKE = parseNumber(values.intake) ?? parseNumber(process.env.INTAKE) ?? 2
+const FANOUT_PUBLIC = parseNumber(values['fanout-public']) ?? parseNumber(process.env.FANOUT_PUBLIC) ?? 1
+const DELIVER_PUBLIC = parseNumber(values['deliver-public']) ?? parseNumber(process.env.DELIVER_PUBLIC) ?? 2
 const INDEX_FILE = values['index-file'] || process.env.INDEX_FILE || DEFAULT_INDEX_FILE
 const PROFILE_FILE = values['profile-file'] || process.env.PROFILE_FILE || DEFAULT_PROFILE_FILE
 const REDIS_URL = normalize(values['redis-url']) || process.env.REDIS_URL || undefined
@@ -120,7 +126,9 @@ const app = await makeApp({
   allowPrivateNetworkRequests: ALLOW_PRIVATE,
   redisUrl: REDIS_URL,
   trustProxy: TRUST_PROXY,
-  domainBlockFileName: DOMAIN_BLOCK_LIST
+  domainBlockFileName: DOMAIN_BLOCK_LIST,
+  fanoutPublicWorkerCount: FANOUT_PUBLIC,
+  deliverPublicWorkerCount: DELIVER_PUBLIC
 })
 
 const server = app.listen(parseInt(PORT), async () => {

@@ -19,16 +19,24 @@ and this project adheres to
   configuration (#375).
 - Add `fanoutPublicWorkerCount` and `deliverPublicWorkerCount` options to
   `makeApp()` to configure the two public worker pools (#375).
+- Add `--fanout-public` (`FANOUT_PUBLIC`, default 1) and `--deliver-public`
+  (`DELIVER_PUBLIC`, default 2) to configure the public worker pools (#375).
 - Test that `--help` and `-h` list every option and that the CLI passes each
-  setting to the application.
+  setting to the application, including zero worker counts.
+- Test that actor and shared inboxes return HTTP 202 while an `onPublic()`
+  handler is blocked (#375).
 
 ### Changed
 
 - **Breaking change** — Bots and factories that implement `onPublic(activity)`
   must also override the `handlesPublic` getter to return `true`. It defaults
-  to `false`, and the base `onPublic()` now throws with that default (#375).
-- `app.onIdle()` and `ActivityDeliverer.onIdle()` now wait for public activity
-  fanout and delivery (#375).
+  to `false`, and the base `onPublic()` now throws with that default.
+  `LoggingBot` and `LitePubRelayClientBot` opt in by default (#375).
+- `BotContext.fanoutPublic()` now queues relay announcements and other
+  activities for background delivery using the same activity ID cache as both
+  inboxes (#375).
+- `app.onIdle()`, `ActivityDeliverer.onIdle()`, and `BotContext.onIdle()` now
+  wait for public activity fanout and delivery (#375).
 
 ### Fixed
 
@@ -36,6 +44,9 @@ and this project adheres to
   server now queues public activity handling before returning HTTP 202 (#375).
 - Honor `--allow-private` even when the `ALLOW_PRIVATE` environment variable
   is unset or false.
+- Honor zero worker counts in all six CLI flags and their environment
+  variables. Setting a flag to `0` disables that worker pool even when the
+  environment specifies a nonzero count.
 
 ## [0.61.0] - 2026-12-26
 

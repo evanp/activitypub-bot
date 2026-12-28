@@ -10,6 +10,15 @@ const BASIC_BLOCKLIST = resolve(__dirname, 'fixtures', 'blocklist-basic.csv')
 const TEST_PORT = 9099
 const TEST_ORIGIN = `http://localhost:${TEST_PORT}`
 
+const WORKER_FLAGS = [
+  ['--delivery', 'deliveryWorkerCount', 3],
+  ['--distribution', 'distributionWorkerCount', 5],
+  ['--fanout', 'fanoutWorkerCount', 7],
+  ['--intake', 'intakeWorkerCount', 9],
+  ['--fanout-public', 'fanoutPublicWorkerCount', 11],
+  ['--deliver-public', 'deliverPublicWorkerCount', 13]
+]
+
 // Flag, app option, command-line value, expected value if different.
 const FLAGS = [
   ['--database-url', 'databaseUrl', 'sqlite:cli.sqlite'],
@@ -17,10 +26,7 @@ const FLAGS = [
   ['--port', 'port', 9191],
   ['--bots-config-file', 'bots', resolve(__dirname, 'fixtures', 'startupbots.js'), ['startupbot']],
   ['--log-level', 'logLevel', 'debug'],
-  ['--delivery', 'deliveryWorkerCount', 3],
-  ['--distribution', 'distributionWorkerCount', 5],
-  ['--fanout', 'fanoutWorkerCount', 7],
-  ['--intake', 'intakeWorkerCount', 9],
+  ...WORKER_FLAGS,
   ['--index-file', 'indexFileName', 'custom-index.html'],
   ['--profile-file', 'profileFileName', 'custom-profile.html'],
   ['--allow-private', 'allowPrivateNetworkRequests', true],
@@ -41,6 +47,13 @@ function runScript (args, env = {}, nodeArgs = []) {
     proc.on('close', (exitCode) => resolve({ exitCode, stdout, stderr }))
     proc.on('error', reject)
   })
+}
+
+async function getAppOptions (args, env) {
+  const preload = resolve(__dirname, 'fixtures', 'cli-app.js')
+  const result = await runScript(args, env, ['--import', preload])
+  assert.strictEqual(result.exitCode, 0, result.stderr)
+  return JSON.parse(result.stdout)
 }
 
 async function waitForServer (port, timeout = 10000) {
@@ -73,15 +86,28 @@ describe('activitypub-bot CLI', () => {
 
     before(async () => {
       const args = FLAGS.flatMap(([flag, , value]) => value === true ? [flag] : [flag, String(value)])
-      const preload = resolve(__dirname, 'fixtures', 'cli-app.js')
-      const result = await runScript(args, { ALLOW_PRIVATE: undefined }, ['--import', preload])
-      assert.strictEqual(result.exitCode, 0, result.stderr)
-      options = JSON.parse(result.stdout)
+      options = await getAppOptions(args, { ALLOW_PRIVATE: undefined })
     })
 
     for (const [flag, name, value, expected = value] of FLAGS) {
       it(`${flag} sets ${name}`, () => {
         assert.deepStrictEqual(options[name], expected)
+      })
+    }
+  })
+
+  describe('zero worker counts', () => {
+    for (const [flag, name, value] of WORKER_FLAGS) {
+      const variable = flag.slice(2).replaceAll('-', '_').toUpperCase()
+
+      it(`${flag} 0 overrides ${variable}=${value}`, async () => {
+        const options = await getAppOptions([flag, '0'], { [variable]: String(value) })
+        assert.strictEqual(options[name], 0)
+      })
+
+      it(`${variable}=0 overrides the default`, async () => {
+        const options = await getAppOptions([], { [variable]: '0' })
+        assert.strictEqual(options[name], 0)
       })
     }
   })
