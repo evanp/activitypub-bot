@@ -12,6 +12,7 @@ import Logger from 'pino'
 
 import { BotContext } from '../lib/botcontext.js'
 import DoNothingBot from '../lib/bots/donothing.js'
+import LitePubRelayClientBot from '../lib/bots/litepubrelayclient.js'
 import { BotDataStorage } from '../lib/storage/botdatastorage.js'
 import { ObjectStorage } from '../lib/storage/objectstorage.js'
 import { KeyStorage } from '../lib/storage/keystorage.js'
@@ -71,7 +72,6 @@ describe('LitePubRelayClientBot', () => {
   let transformer = null
   let safeFetcher = null
   let logger = null
-  let LitePubRelayClientBot = null
   let relay = null
   let bot = null
   let jobQueue
@@ -172,8 +172,7 @@ describe('LitePubRelayClientBot', () => {
     resetInbox()
   })
 
-  it('can be imported', async () => {
-    LitePubRelayClientBot = (await import('../lib/bots/litepubrelayclient.js')).default
+  it('can be imported', () => {
     assert.ok(LitePubRelayClientBot)
     assert.equal(typeof LitePubRelayClientBot, 'function')
   })
@@ -186,6 +185,11 @@ describe('LitePubRelayClientBot', () => {
 
   it('has actor type Application', async () => {
     assert.strictEqual(bot.type, 'Application')
+  })
+
+  it('opts in to public activities by default', () => {
+    const relayClient = new LitePubRelayClientBot(botName, { relay })
+    assert.strictEqual(relayClient.handlesPublic, true)
   })
 
   it('subscribes to a remote relay during network initialization', async () => {

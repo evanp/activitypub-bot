@@ -90,6 +90,11 @@ describe('LoggingBot', () => {
     assert.ok(bot)
   })
 
+  it('opts in to public activities by default', () => {
+    const loggingBot = new LoggingBot(username)
+    assert.strictEqual(loggingBot.handlesPublic, true)
+  })
+
   it('can be initialized with a minimal context', async () => {
     const ctx = {
       botId: username,
