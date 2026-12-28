@@ -18,15 +18,13 @@ import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
+import { ActivityDeliverer } from '../lib/activitydeliverer.js'
 import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { Transformer } from '../lib/microsyntax.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { JobQueue } from '../lib/jobqueue.js'
-import { DistributionWorker } from '../lib/worker/distributionworker.js'
-import { DeliveryWorker } from '../lib/worker/deliveryworker.js'
-import { FanoutWorker } from '../lib/worker/fanoutworker.js'
 import { ActivityHandler } from '../lib/activityhandler.js'
 import { Authorizer } from '../lib/authorizer.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
@@ -35,7 +33,9 @@ import { RequestThrottler } from '../lib/requestthrottler.js'
 import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
+import EventLoggingBot from './fixtures/eventloggingbot.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
+import { startBotWorkers } from './utils/bot-workers.js'
 
 const AS2_NS = 'https://www.w3.org/ns/activitystreams#'
 const LOCAL_HOST = 'local.bot-relayclient.test'
@@ -66,6 +66,7 @@ describe('MastodonRelayClientBot', () => {
   let formatter = null
   let client = null
   let distributor = null
+  let deliverer = null
   let context = null
   let transformer = null
   let safeFetcher = null
@@ -74,12 +75,7 @@ describe('MastodonRelayClientBot', () => {
   let relay = null
   let bot = null
   let jobQueue
-  let distributionWorker
-  let distributionWorkerRun
-  let fanoutWorker
-  let fanoutWorkerRun
-  let deliveryWorker
-  let deliveryWorkerRun
+  let stopWorkers
   const bots = {}
   let authz
   let cache
@@ -110,10 +106,7 @@ describe('MastodonRelayClientBot', () => {
     jobQueue = new JobQueue(connection, logger)
     const endpointCache = new EndpointCache(connection, logger)
     distributor = new ActivityDistributor(client, formatter, actorStorage, logger, jobQueue, endpointCache, new DomainBlocker(null, connection, logger))
-    distributionWorker = new DistributionWorker(jobQueue, logger, { client })
-    distributionWorkerRun = distributionWorker.run()
-    fanoutWorker = new FanoutWorker(jobQueue, logger, { distributor })
-    fanoutWorkerRun = fanoutWorker.run()
+    deliverer = new ActivityDeliverer(actorStorage, formatter, logger, client, jobQueue)
     transformer = new Transformer(`${LOCAL_ORIGIN}/tag/`, client, safeFetcher, formatter)
     authz = new Authorizer(actorStorage, formatter, client, new DomainBlocker(null, connection, logger))
     cache = new RemoteObjectCache(connection, logger)
@@ -127,8 +120,9 @@ describe('MastodonRelayClientBot', () => {
       logger,
       client
     )
-    deliveryWorker = new DeliveryWorker(jobQueue, logger, { actorStorage, activityHandler: handler, bots })
-    deliveryWorkerRun = deliveryWorker.run()
+    stopWorkers = startBotWorkers(jobQueue, logger, {
+      actorStorage, activityHandler: handler, bots, client, distributor, deliverer
+    })
     context = new BotContext(
       botName,
       botDataStorage,
@@ -141,17 +135,14 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     nockSetup(REMOTE_HOST)
     relay = nockFormat({ username: RELAY_USERNAME, domain: REMOTE_HOST })
   })
   after(async () => {
-    jobQueue.abort()
-    fanoutWorker.stop()
-    deliveryWorker.stop()
-    distributionWorker.stop()
-    await Promise.allSettled([fanoutWorkerRun, distributionWorkerRun, deliveryWorkerRun])
+    await stopWorkers()
     await cleanupTestData(connection, {
       usernames: TEST_USERNAMES,
       localDomain: LOCAL_HOST,
@@ -296,7 +287,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const followingBot = new MastodonRelayClientBot(followingBotName, {
       relay: followingRelay
@@ -342,7 +334,7 @@ describe('MastodonRelayClientBot', () => {
     )
   })
 
-  it('calls onPublic on other bots when an Announce arrives from the subscribed relay', async () => {
+  it('delivers an Announce from the subscribed relay to an opted-in bot exactly once', async (t) => {
     const announceBotName = 'botrelayclienttestannounce'
     const announceRelayUsername = 'botrelayclienttestannouncerelay'
     const announceRelay = nockFormat({
@@ -363,7 +355,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const announceBot = new MastodonRelayClientBot(announceBotName, {
       relay: announceRelay
@@ -399,15 +392,10 @@ describe('MastodonRelayClientBot', () => {
     })
     await announceBot.handleActivity(accept)
 
-    const spyCalls = []
-    const spyBotName = 'botrelayclienttestspy'
-    bots[spyBotName] = {
-      id: formatter.format({ username: spyBotName }),
-      username: spyBotName,
-      onPublic: async (activity) => {
-        spyCalls.push(activity)
-      }
-    }
+    const recipient = new EventLoggingBot('botmastodonrelayclientrecipient')
+    await recipient.initialize(await announceContext.duplicate(recipient.username))
+    bots[recipient.username] = recipient
+    t.after(() => { delete bots[recipient.username] })
 
     const announce = await as2.import({
       type: 'Announce',
@@ -422,16 +410,10 @@ describe('MastodonRelayClientBot', () => {
       to: `${announceRelay}/followers`
     })
     await announceBot.handleActivity(announce)
+    await deliverer.onIdle()
 
-    assert.strictEqual(
-      spyCalls.length,
-      1,
-      'spy bot onPublic should be called exactly once'
-    )
-    const received = spyCalls[0]
-    const receivedId = received.id?.first?.id ?? received.id
-    const expectedId = announce.id?.first?.id ?? announce.id
-    assert.strictEqual(receivedId, expectedId)
+    assert.deepStrictEqual([...recipient.publics.keys()], [announce.id])
+    assert.strictEqual(recipient.dupes.size, 0)
   })
 
   it('subscribes to multiple relays when relay is an array', async () => {
@@ -458,7 +440,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const multiBot = new MastodonRelayClientBot(multiBotName, {
       relay: [multiA, multiB]
@@ -506,7 +489,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
 
     let diffBot = new MastodonRelayClientBot(diffBotName, {
@@ -582,7 +566,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const stableBot = new MastodonRelayClientBot(stableBotName, {
       relay: [stableRelay]
@@ -675,7 +660,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
 
     // First run: subscribe so the Follow activity is stored. No Accept arrives,
@@ -753,7 +739,8 @@ describe('MastodonRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const neverBot = new MastodonRelayClientBot(neverBotName, {
       relay: [liveRelay],

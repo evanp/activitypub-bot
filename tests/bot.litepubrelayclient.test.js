@@ -20,15 +20,13 @@ import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
+import { ActivityDeliverer } from '../lib/activitydeliverer.js'
 import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { Transformer } from '../lib/microsyntax.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { JobQueue } from '../lib/jobqueue.js'
-import { DistributionWorker } from '../lib/worker/distributionworker.js'
-import { DeliveryWorker } from '../lib/worker/deliveryworker.js'
-import { FanoutWorker } from '../lib/worker/fanoutworker.js'
 import { ActivityHandler } from '../lib/activityhandler.js'
 import { Authorizer } from '../lib/authorizer.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
@@ -37,7 +35,9 @@ import { RequestThrottler } from '../lib/requestthrottler.js'
 import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
+import EventLoggingBot from './fixtures/eventloggingbot.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
+import { startBotWorkers } from './utils/bot-workers.js'
 
 const AS2_NS = 'https://www.w3.org/ns/activitystreams#'
 const LOCAL_HOST = 'local.bot-litepubrelayclient.test'
@@ -68,6 +68,7 @@ describe('LitePubRelayClientBot', () => {
   let formatter = null
   let client = null
   let distributor = null
+  let deliverer = null
   let context = null
   let transformer = null
   let safeFetcher = null
@@ -75,12 +76,7 @@ describe('LitePubRelayClientBot', () => {
   let relay = null
   let bot = null
   let jobQueue
-  let distributionWorker
-  let distributionWorkerRun
-  let fanoutWorker
-  let fanoutWorkerRun
-  let deliveryWorker
-  let deliveryWorkerRun
+  let stopWorkers
   const bots = {
     botlitepubrelayclientauthor1: new DoNothingBot('botlitepubrelayclientauthor1'),
     botlitepubrelayclientauthor2: new DoNothingBot('botlitepubrelayclientauthor2'),
@@ -118,10 +114,7 @@ describe('LitePubRelayClientBot', () => {
     jobQueue = new JobQueue(connection, logger)
     const endpointCache = new EndpointCache(connection, logger)
     distributor = new ActivityDistributor(client, formatter, actorStorage, logger, jobQueue, endpointCache, new DomainBlocker(null, connection, logger))
-    distributionWorker = new DistributionWorker(jobQueue, logger, { client })
-    distributionWorkerRun = distributionWorker.run()
-    fanoutWorker = new FanoutWorker(jobQueue, logger, { distributor })
-    fanoutWorkerRun = fanoutWorker.run()
+    deliverer = new ActivityDeliverer(actorStorage, formatter, logger, client, jobQueue)
     transformer = new Transformer(`${LOCAL_ORIGIN}/tag/`, client, safeFetcher, formatter)
     authz = new Authorizer(actorStorage, formatter, client, new DomainBlocker(null, connection, logger))
     cache = new RemoteObjectCache(connection, logger)
@@ -135,8 +128,9 @@ describe('LitePubRelayClientBot', () => {
       logger,
       client
     )
-    deliveryWorker = new DeliveryWorker(jobQueue, logger, { actorStorage, activityHandler: handler, bots })
-    deliveryWorkerRun = deliveryWorker.run()
+    stopWorkers = startBotWorkers(jobQueue, logger, {
+      actorStorage, activityHandler: handler, bots, client, distributor, deliverer
+    })
     context = new BotContext(
       botName,
       botDataStorage,
@@ -149,18 +143,15 @@ describe('LitePubRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     nockSetup(REMOTE_HOST)
     relay = nockFormat({ username: RELAY_USERNAME, domain: REMOTE_HOST })
   })
   after(async () => {
     await distributor.onIdle()
-    jobQueue.abort()
-    fanoutWorker.stop()
-    deliveryWorker.stop()
-    distributionWorker.stop()
-    await Promise.allSettled([fanoutWorkerRun, distributionWorkerRun, deliveryWorkerRun])
+    await stopWorkers()
     await cleanupTestData(connection, {
       usernames: TEST_USERNAMES,
       localDomain: LOCAL_HOST,
@@ -658,7 +649,7 @@ describe('LitePubRelayClientBot', () => {
     }
   })
 
-  it('fans out to other bots onPublic when an Announce arrives from the subscribed relay', async () => {
+  it('delivers an Announce from the subscribed relay to an opted-in bot exactly once', async (t) => {
     const fanoutBotName = 'botlitepubrelayclientfanout'
     const fanoutRelayUsername = 'botlitepubrelayclientfanoutrelay'
     const fanoutRelay = nockFormat({
@@ -684,7 +675,8 @@ describe('LitePubRelayClientBot', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
 
     await fanoutBot.initialize(fanoutContext)
@@ -719,15 +711,10 @@ describe('LitePubRelayClientBot', () => {
     await handler.handleActivity(fanoutBot, accept)
     await fanoutContext.onIdle()
 
-    const calls = []
-    const spyBotName = 'botlitepubrelayclientfanoutspy'
-    bots[spyBotName] = {
-      id: formatter.format({ username: spyBotName }),
-      username: spyBotName,
-      onPublic: async (activity) => {
-        calls.push(activity)
-      }
-    }
+    const recipient = new EventLoggingBot('botlitepubrelayclientrecipient')
+    await recipient.initialize(await fanoutContext.duplicate(recipient.username))
+    bots[recipient.username] = recipient
+    t.after(() => { delete bots[recipient.username] })
 
     const announce = await as2.import({
       type: 'Announce',
@@ -742,14 +729,9 @@ describe('LitePubRelayClientBot', () => {
       to: `${fanoutRelay}/followers`
     })
     await fanoutBot.handleActivity(announce)
+    await deliverer.onIdle()
 
-    assert.strictEqual(
-      calls.length,
-      1,
-      'spy bot onPublic should have been called exactly once'
-    )
-    const receivedId = calls[0].id?.first?.id ?? calls[0].id
-    const expectedId = announce.id?.first?.id ?? announce.id
-    assert.strictEqual(receivedId, expectedId)
+    assert.deepStrictEqual([...recipient.publics.keys()], [announce.id])
+    assert.strictEqual(recipient.dupes.size, 0)
   })
 })

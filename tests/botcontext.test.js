@@ -20,6 +20,7 @@ import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
+import { ActivityDeliverer } from '../lib/activitydeliverer.js'
 import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { Transformer } from '../lib/microsyntax.js'
@@ -27,9 +28,6 @@ import as2 from '../lib/activitystreams.js'
 import { HTTPSignature } from '../lib/httpsignature.js'
 import { Digester } from '../lib/digester.js'
 import { JobQueue } from '../lib/jobqueue.js'
-import { DistributionWorker } from '../lib/worker/distributionworker.js'
-import { DeliveryWorker } from '../lib/worker/deliveryworker.js'
-import { FanoutWorker } from '../lib/worker/fanoutworker.js'
 import { ActivityHandler } from '../lib/activityhandler.js'
 import { Authorizer } from '../lib/authorizer.js'
 import { DomainBlocker } from '../lib/domainblocker.js'
@@ -40,7 +38,9 @@ import { RequestThrottler } from '../lib/requestthrottler.js'
 import { RemoteObjectCache } from '../lib/storage/remoteobjectcache.js'
 import { SignaturePolicyStorage } from '../lib/storage/signaturepolicystorage.js'
 
+import EventLoggingBot from './fixtures/eventloggingbot.js'
 import { createMigratedTestConnection, cleanupTestData } from './utils/db.js'
+import { startBotWorkers } from './utils/bot-workers.js'
 
 const AS2_NS = 'https://www.w3.org/ns/activitystreams#'
 const LOCAL_HOST = 'local.botcontext.test'
@@ -103,6 +103,7 @@ describe('BotContext', () => {
   let formatter = null
   let client = null
   let distributor = null
+  let deliverer = null
   let context = null
   let actor3 = null
   let actor5 = null
@@ -113,12 +114,7 @@ describe('BotContext', () => {
   let logger = null
   const botName = BOT_USERNAME
   let jobQueue
-  let distributionWorker
-  let distributionWorkerRun
-  let fanoutWorker
-  let fanoutWorkerRun
-  let deliveryWorker
-  let deliveryWorkerRun
+  let stopWorkers
   const bots = {
     [BOT_USERNAME]: new DoNothingBot(BOT_USERNAME),
     [LOCAL_OK_USERNAME]: new OKBot(LOCAL_OK_USERNAME),
@@ -150,10 +146,7 @@ describe('BotContext', () => {
     jobQueue = new JobQueue(connection, logger)
     const endpointCache = new EndpointCache(connection, logger)
     distributor = new ActivityDistributor(client, formatter, actorStorage, logger, jobQueue, endpointCache, new DomainBlocker(null, connection, logger))
-    distributionWorker = new DistributionWorker(jobQueue, logger, { client })
-    distributionWorkerRun = distributionWorker.run()
-    fanoutWorker = new FanoutWorker(jobQueue, logger, { distributor })
-    fanoutWorkerRun = fanoutWorker.run()
+    deliverer = new ActivityDeliverer(actorStorage, formatter, logger, client, jobQueue)
     const authz = new Authorizer(actorStorage, formatter, client, new DomainBlocker(null, connection, logger))
     const cache = new RemoteObjectCache(connection, logger)
     const handler = new ActivityHandler(
@@ -166,8 +159,9 @@ describe('BotContext', () => {
       logger,
       client
     )
-    deliveryWorker = new DeliveryWorker(jobQueue, logger, { actorStorage, activityHandler: handler, bots })
-    deliveryWorkerRun = deliveryWorker.run()
+    stopWorkers = startBotWorkers(jobQueue, logger, {
+      actorStorage, activityHandler: handler, bots, client, distributor, deliverer
+    })
     transformer = new Transformer(`${LOCAL_ORIGIN}/tag/`, client, safeFetcher, formatter)
     await objectStorage.create(
       await as2.import({
@@ -184,11 +178,7 @@ describe('BotContext', () => {
     nockSetup(REMOTE_HOST)
   })
   after(async () => {
-    jobQueue.abort()
-    fanoutWorker.stop()
-    distributionWorker.stop()
-    deliveryWorker.stop()
-    await Promise.allSettled([fanoutWorkerRun, distributionWorkerRun, deliveryWorkerRun])
+    await stopWorkers()
     await cleanupTestData(connection, {
       usernames: TEST_USERNAMES,
       localDomain: LOCAL_HOST,
@@ -213,7 +203,8 @@ describe('BotContext', () => {
         logger,
         bots,
         safeFetcher,
-        keyStorage
+        keyStorage,
+        deliverer
       )
       assert.ok(true)
     } catch (err) {
@@ -1182,7 +1173,8 @@ describe('BotContext', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     let count = 0
     for await (const _ of emptyContext.following()) {
@@ -1219,7 +1211,8 @@ describe('BotContext', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     let count = 0
     for await (const _ of emptyContext.followers()) {
@@ -1237,19 +1230,14 @@ describe('BotContext', () => {
     assert.strictEqual(isFollowing, true)
   })
 
-  it('fanoutPublic invokes onPublic on registered bots with the given activity', async () => {
-    const calls = []
-    const spyBotName = 'botcontextfanoutspy'
-    bots[spyBotName] = {
-      id: formatter.format({ username: spyBotName }),
-      username: spyBotName,
-      onPublic: async (activity) => {
-        calls.push(activity)
-      }
-    }
+  it('fanoutPublic delivers the activity to an opted-in bot exactly once', async (t) => {
+    const recipient = new EventLoggingBot('botcontextfanoutrecipient')
+    await recipient.initialize(await context.duplicate(recipient.username))
+    bots[recipient.username] = recipient
+    t.after(() => { delete bots[recipient.username] })
 
     const activity = await as2.import({
-      id: `${REMOTE_ORIGIN}/activities/fanout-spy-1`,
+      id: `${REMOTE_ORIGIN}/activities/fanout-1`,
       type: 'Announce',
       actor: `${REMOTE_ORIGIN}/user/${REMOTE_USER_7}`,
       object: `${REMOTE_ORIGIN}/user/${REMOTE_USER_7}/note/1`,
@@ -1257,15 +1245,10 @@ describe('BotContext', () => {
     })
 
     await context.fanoutPublic(activity)
+    await deliverer.onIdle()
 
-    assert.strictEqual(
-      calls.length,
-      1,
-      'spy bot onPublic should have been called exactly once'
-    )
-    const receivedId = calls[0].id?.first?.id ?? calls[0].id
-    const expectedId = activity.id?.first?.id ?? activity.id
-    assert.strictEqual(receivedId, expectedId)
+    assert.deepStrictEqual([...recipient.publics.keys()], [activity.id])
+    assert.strictEqual(recipient.dupes.size, 0)
   })
 
   it('removeFollowingUnsafe takes the actor out of the following collection', async () => {
@@ -1424,7 +1407,8 @@ describe('BotContext', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     const followA = { id: `${formatter.format({ username: pendingBotName })}/follow/pendinggen-a` }
     const followB = { id: `${formatter.format({ username: pendingBotName })}/follow/pendinggen-b` }
@@ -1453,7 +1437,8 @@ describe('BotContext', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     let count = 0
     for await (const _ of emptyContext.pendingFollowing()) {
@@ -1527,7 +1512,8 @@ describe('BotContext', () => {
       logger,
       bots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
 
     const addAudience = async (username, followerUsername, followingUsername) => {

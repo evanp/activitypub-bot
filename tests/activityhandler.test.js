@@ -18,6 +18,7 @@ import { UrlFormatter } from '../lib/urlformatter.js'
 import { ActivityPubClient } from '../lib/activitypubclient.js'
 import { SafeFetcher } from '../lib/safefetcher.js'
 import { ActivityDistributor } from '../lib/activitydistributor.js'
+import { ActivityDeliverer } from '../lib/activitydeliverer.js'
 import { EndpointCache } from '../lib/storage/endpointcache.js'
 import { ActorStorage } from '../lib/storage/actorstorage.js'
 import { Authorizer } from '../lib/authorizer.js'
@@ -111,6 +112,7 @@ describe('ActivityHandler', () => {
     jobQueue = new JobQueue(connection, logger)
     const endpointCache = new EndpointCache(connection, logger)
     distributor = new ActivityDistributor(client, formatter, actorStorage, logger, jobQueue, endpointCache, new DomainBlocker(null, connection, logger))
+    const deliverer = new ActivityDeliverer(actorStorage, formatter, logger, client, jobQueue)
     distributionWorker = new DistributionWorker(jobQueue, logger, { client })
     distributionWorkerRun = distributionWorker.run()
     fanoutWorker = new FanoutWorker(jobQueue, logger, { distributor })
@@ -136,7 +138,8 @@ describe('ActivityHandler', () => {
       logger,
       testBots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     await bot.initialize(context)
     await context.syncProfile(bot)
@@ -152,7 +155,8 @@ describe('ActivityHandler', () => {
       logger,
       testBots,
       safeFetcher,
-      keyStorage
+      keyStorage,
+      deliverer
     )
     await lb.initialize(loggingContext)
     await loggingContext.syncProfile(lb)
