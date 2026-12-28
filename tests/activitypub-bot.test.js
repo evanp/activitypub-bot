@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test'
+import { before, describe, it } from 'node:test'
 import assert from 'node:assert'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -10,9 +10,28 @@ const BASIC_BLOCKLIST = resolve(__dirname, 'fixtures', 'blocklist-basic.csv')
 const TEST_PORT = 9099
 const TEST_ORIGIN = `http://localhost:${TEST_PORT}`
 
-function runScript (args, env = {}) {
+// Flag, app option, command-line value, expected value if different.
+const FLAGS = [
+  ['--database-url', 'databaseUrl', 'sqlite:cli.sqlite'],
+  ['--origin', 'origin', 'https://cli.example'],
+  ['--port', 'port', 9191],
+  ['--bots-config-file', 'bots', resolve(__dirname, 'fixtures', 'startupbots.js'), ['startupbot']],
+  ['--log-level', 'logLevel', 'debug'],
+  ['--delivery', 'deliveryWorkerCount', 3],
+  ['--distribution', 'distributionWorkerCount', 5],
+  ['--fanout', 'fanoutWorkerCount', 7],
+  ['--intake', 'intakeWorkerCount', 9],
+  ['--index-file', 'indexFileName', 'custom-index.html'],
+  ['--profile-file', 'profileFileName', 'custom-profile.html'],
+  ['--allow-private', 'allowPrivateNetworkRequests', true],
+  ['--redis-url', 'redisUrl', 'redis://cache.example:6379'],
+  ['--trust-proxy', 'trustProxy', 2],
+  ['--domain-block-list', 'domainBlockFileName', BASIC_BLOCKLIST]
+]
+
+function runScript (args, env = {}, nodeArgs = []) {
   return new Promise((resolve, reject) => {
-    const proc = spawn(process.execPath, [BIN, ...args], {
+    const proc = spawn(process.execPath, [...nodeArgs, BIN, ...args], {
       env: { ...process.env, NODE_ENV: 'test', ...env }
     })
     let stdout = ''
@@ -39,48 +58,32 @@ async function waitForServer (port, timeout = 10000) {
 }
 
 describe('activitypub-bot CLI', () => {
-  describe('--help', () => {
-    let result = null
-
-    it('should run without error', async () => {
-      result = await runScript(['--help'])
-    })
-
-    it('should exit with code 0', () => {
-      assert.strictEqual(result.exitCode, 0)
-    })
-
-    it('should output usage information', () => {
+  for (const help of ['--help', '-h']) {
+    it(`${help} shows usage and lists all options`, async () => {
+      const result = await runScript([help])
+      assert.strictEqual(result.exitCode, 0, result.stderr)
       assert.match(result.stdout, /Usage:/)
+      const flags = result.stdout.match(/--[a-z-]+|-h\b/g)
+      assert.deepStrictEqual(new Set(flags), new Set([...FLAGS.map(([flag]) => flag), '-h', '--help']))
+    })
+  }
+
+  describe('command-line options', () => {
+    let options
+
+    before(async () => {
+      const args = FLAGS.flatMap(([flag, , value]) => value === true ? [flag] : [flag, String(value)])
+      const preload = resolve(__dirname, 'fixtures', 'cli-app.js')
+      const result = await runScript(args, { ALLOW_PRIVATE: undefined }, ['--import', preload])
+      assert.strictEqual(result.exitCode, 0, result.stderr)
+      options = JSON.parse(result.stdout)
     })
 
-    it('should list all options', () => {
-      assert.match(result.stdout, /--database-url/)
-      assert.match(result.stdout, /--origin/)
-      assert.match(result.stdout, /--port/)
-      assert.match(result.stdout, /--bots-config-file/)
-      assert.match(result.stdout, /--log-level/)
-      assert.match(result.stdout, /--delivery/)
-      assert.match(result.stdout, /--distribution/)
-      assert.match(result.stdout, /--index-file/)
-      assert.match(result.stdout, /--domain-block-list/)
-    })
-  })
-
-  describe('-h shorthand', () => {
-    let result = null
-
-    it('should run without error', async () => {
-      result = await runScript(['-h'])
-    })
-
-    it('should exit with code 0', () => {
-      assert.strictEqual(result.exitCode, 0)
-    })
-
-    it('should output usage information', () => {
-      assert.match(result.stdout, /Usage:/)
-    })
+    for (const [flag, name, value, expected = value] of FLAGS) {
+      it(`${flag} sets ${name}`, () => {
+        assert.deepStrictEqual(options[name], expected)
+      })
+    }
   })
 
   describe('server startup and shutdown', () => {

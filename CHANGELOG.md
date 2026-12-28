@@ -15,6 +15,13 @@ and this project adheres to
 
 - Add `FanoutPublicWorker` and `DeliverPublicWorker` skeletons and unit tests
   for queued public activity handling (#375).
+- Test that `--help` and `-h` list every option and that the CLI passes each
+  setting to the application.
+
+### Fixed
+
+- Honor `--allow-private` even when the `ALLOW_PRIVATE` environment variable
+  is unset or false.
 
 ## [0.61.0] - 2026-12-26
 

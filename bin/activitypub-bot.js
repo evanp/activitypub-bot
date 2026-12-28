@@ -97,9 +97,9 @@ const TRUST_PROXY = (() => {
   return trimmed
 })()
 const ALLOW_PRIVATE = values['allow-private'] ||
-  ('ALLOW_PRIVATE' in process.env)
-  ? parseBoolean(process.env.ALLOW_PRIVATE)
-  : false
+  (('ALLOW_PRIVATE' in process.env)
+    ? parseBoolean(process.env.ALLOW_PRIVATE)
+    : false)
 const DOMAIN_BLOCK_LIST = values['domain-block-list'] ||
   process.env.DOMAIN_BLOCK_LIST ||
   null
